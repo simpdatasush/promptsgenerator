@@ -6176,7 +6176,7 @@ def become_partner_page():
 
 @app.route("/api/partner/apply", methods=["POST"])
 def api_partner_apply():
-    """Processes partner tier applications and returns a tailored onboarding confirmation."""
+    """Processes partner tier applications and dispatches emails via existing Flask-Mail setup."""
     data = request.get_json() or {}
     partner_type = (data.get("partner_type") or "").strip()
     full_name = (data.get("full_name") or "").strip()
@@ -6192,7 +6192,6 @@ def api_partner_apply():
             "error": "Please complete your Name, Work Email, Company Name, and Partner Type.",
         }), 400
 
-    # Generate a quick reference ID for the applicant
     ref_code = f"SP-PRT-{secrets.token_hex(3).upper()}"
 
     application_record = {
@@ -6211,14 +6210,67 @@ def api_partner_apply():
     history.append(application_record)
     session.modified = True
 
-    logger.info(f"New Partner Application [{ref_code}]: {company_name} ({partner_type}) - {work_email}")
+    app.logger.info(f"New Partner Application [{ref_code}]: {company_name} ({partner_type}) - {work_email}")
+
+    try:
+        # 1. Internal notification to partners@promptsgenerator.ai
+        internal_msg = Message(
+            subject=f"[{ref_code}] New {partner_type} Partner Inquiry - {company_name}",
+            sender=("SuperPrompter Partner Portal", app.config["MAIL_USERNAME"]),
+            recipients=["info@promptsgenerator.ai"],
+            reply_to=work_email,
+            body=(
+                f"New Partner Application Received on SuperPrompter\n"
+                f"{'=' * 52}\n"
+                f"Reference ID : {ref_code}\n"
+                f"Partner Tier : {partner_type}\n"
+                f"Full Name    : {full_name}\n"
+                f"Work Email   : {work_email}\n"
+                f"Company      : {company_name}\n"
+                f"Region       : {region or 'Not specified'}\n"
+                f"Website      : {website or 'Not specified'}\n\n"
+                f"Partnership Plan / Notes:\n"
+                f"{notes or 'None provided'}\n"
+            ),
+        )
+        mail.send(internal_msg)
+
+        # 2. Confirmation receipt to the applicant
+        applicant_msg = Message(
+            subject=f"SuperPrompter Partner Application Received [{ref_code}]",
+            sender=("SuperPrompter Partnerships", app.config["MAIL_USERNAME"]),
+            recipients=[work_email],
+            reply_to="info@promptsgenerator.ai",
+            body=(
+                f"Hi {full_name},\n\n"
+                f"Thank you for applying to the SuperPrompter Partner Program under the {partner_type} track.\n\n"
+                f"Application Summary:\n"
+                f"- Reference ID: {ref_code}\n"
+                f"- Organization: {company_name}\n"
+                f"- Partnership Track: {partner_type}\n\n"
+                f"Our channel team is reviewing your inquiry and will follow up with you shortly. "
+                f"If you have any immediate questions, simply reply to this email or contact partners@promptsgenerator.ai.\n\n"
+                f"Best regards,\n"
+                f"SuperPrompter Channel & Partnerships Team\n"
+                f"https://www.promptsgenerator.ai"
+            ),
+        )
+        mail.send(applicant_msg)
+        app.logger.info(f"Partner emails dispatched successfully for {ref_code}")
+
+    except Exception as mail_err:
+        app.logger.error(f"Flask-Mail error for partner inquiry {ref_code}: {mail_err}")
+        return jsonify({
+            "status": "error",
+            "error": f"Application logged ({ref_code}), but email dispatch failed: {str(mail_err)}",
+        }), 500
 
     return jsonify({
         "status": "success",
         "ref_code": ref_code,
         "message": (
             f"Thank you, {full_name}! Your {partner_type} partnership inquiry for {company_name} "
-            f"has been logged under Reference ID {ref_code}. Our channel team will review and reach out to {work_email}."
+            f"has been logged under Reference ID {ref_code}. Confirmation has been sent to {work_email}."
         ),
     })
 
