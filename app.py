@@ -6120,6 +6120,108 @@ def api_pulse_publish():
         logger.exception(f"AI Pulse publish error: {e}")
         return jsonify({"status": "error", "error": str(e)}), 500
 
+# =====================================================================
+# BECOME A PARTNER ENGINE (ZERO DB CHANGES)
+# =====================================================================
+
+PARTNER_TIERS = [
+    {
+        "id": "reseller",
+        "label": "Partner Type",
+        "title": "Reseller",
+        "description": (
+            "Purchase and resell SuperPrompter AI solutions directly to customers, earning "
+            "margins while growing your AI practice with industry-leading tools and enablement resources."
+        ),
+    },
+    {
+        "id": "msp",
+        "label": "Partner Type",
+        "title": "Managed Service Provider",
+        "description": (
+            "Managed Service Providers who leverage SuperPrompter's platform to deliver "
+            "ongoing, subscription-based AI workflows, security firewalls, and automation to their end customers."
+        ),
+    },
+    {
+        "id": "tech_alliance",
+        "label": "Partner Type",
+        "title": "Tech Alliance / Integration",
+        "description": (
+            "Tech Alliance partners develop, integrate via our APIs, and go to market with "
+            "SuperPrompter's AI offerings to deliver technical value for joint customers."
+        ),
+    },
+    {
+        "id": "services",
+        "label": "Partner Type",
+        "title": "Services",
+        "description": (
+            "Partners who deliver professional consulting and managed deployment services around "
+            "SuperPrompter technology to help customers optimize and maximize their AI investments."
+        ),
+    },
+]
+
+
+@app.route("/become_partner", methods=["GET"])
+def become_partner_page():
+    """Renders the Become a Partner portal matching your reference card layout."""
+    return render_template(
+        "become_partner.html",
+        current_user=current_user,
+        partner_tiers=PARTNER_TIERS,
+    )
+
+
+@app.route("/api/partner/apply", methods=["POST"])
+def api_partner_apply():
+    """Processes partner tier applications and returns a tailored onboarding confirmation."""
+    data = request.get_json() or {}
+    partner_type = (data.get("partner_type") or "").strip()
+    full_name = (data.get("full_name") or "").strip()
+    work_email = (data.get("work_email") or "").strip()
+    company_name = (data.get("company_name") or "").strip()
+    website = (data.get("website") or "").strip()
+    region = (data.get("region") or "").strip()
+    notes = (data.get("notes") or "").strip()
+
+    if not partner_type or not full_name or not work_email or not company_name:
+        return jsonify({
+            "status": "error",
+            "error": "Please complete your Name, Work Email, Company Name, and Partner Type.",
+        }), 400
+
+    # Generate a quick reference ID for the applicant
+    ref_code = f"SP-PRT-{secrets.token_hex(3).upper()}"
+
+    application_record = {
+        "ref_code": ref_code,
+        "partner_type": partner_type,
+        "full_name": full_name,
+        "work_email": work_email,
+        "company_name": company_name,
+        "website": website,
+        "region": region,
+        "notes": notes,
+    }
+
+    # Persist in user session (Zero DB changes)
+    history = session.setdefault("partner_applications", [])
+    history.append(application_record)
+    session.modified = True
+
+    logger.info(f"New Partner Application [{ref_code}]: {company_name} ({partner_type}) - {work_email}")
+
+    return jsonify({
+        "status": "success",
+        "ref_code": ref_code,
+        "message": (
+            f"Thank you, {full_name}! Your {partner_type} partnership inquiry for {company_name} "
+            f"has been logged under Reference ID {ref_code}. Our channel team will review and reach out to {work_email}."
+        ),
+    })
+
 
 # --- NEW: Change Password Route ---
 @app.route('/change_password', methods=['GET', 'POST'])
