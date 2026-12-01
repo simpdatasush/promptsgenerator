@@ -6245,7 +6245,7 @@ def api_partner_apply():
             f"- Organization: {company_name}\n"
             f"- Partnership Track: {partner_type}\n\n"
             f"Our channel team is reviewing your inquiry and will follow up with you shortly. "
-            f"If you have any immediate questions, simply reply to this email or contact partners@promptsgenerator.ai.\n\n"
+            f"If you have any immediate questions, simply reply to this email or contact info@promptsgenerator.ai.\n\n"
             f"Best regards,\n"
             f"SuperPrompter Channel & Partnerships Team\n"
             f"https://www.promptsgenerator.ai"
