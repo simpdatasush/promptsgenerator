@@ -5963,7 +5963,7 @@ def _run_grounded_pulse_step(discovery_prompt: str, extraction_instructions: str
 
     # Stage 1: Google Search Grounding
     search_response = client.models.generate_content(
-        model=RADAR_MODEL,
+        model="gemini-2.5-flash-lite",
         config=gemma_types.GenerateContentConfig(
             tools=[gemma_types.Tool(google_search=gemma_types.GoogleSearch())],
             temperature=0.2,
@@ -5997,7 +5997,7 @@ def _run_grounded_pulse_step(discovery_prompt: str, extraction_instructions: str
         "Use exact URLs from VERIFIED GROUNDING SOURCES whenever a URL field is required."
     )
     structured_response = client.models.generate_content(
-        model=RADAR_MODEL,
+        model="gemini-2.5-flash-lite",
         config=gemma_types.GenerateContentConfig(
             system_instruction="You are an AI Market & Research Curator. Output strictly valid JSON.",
             temperature=0.1,
