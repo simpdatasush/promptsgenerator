@@ -6279,6 +6279,103 @@ def api_partner_apply():
         ),
     })
 
+# =====================================================================
+# HTML TEMPLATE DESIGNER & VISUAL BLOCK STUDIO
+# =====================================================================
+
+HTML_DESIGNER_SYSTEM_INSTRUCTION = """
+You are an expert Senior Frontend Architect and UI/UX Designer.
+Your task is to generate or refactor clean, modern, self-contained HTML5 templates using Bootstrap 4.5 / modern CSS.
+
+STRICT ARCHITECTURAL RULES:
+1. MODULAR BLOCK STRUCTURE: Organize the body content into clean, top-level semantic blocks (<header>, <section>, <form>, <footer>), each marked with a clear `data-block-name="..."` attribute (e.g., data-block-name="Hero Section", data-block-name="Lead Capture Form") so the visual editor can drag, reorder, and inspect every block cleanly.
+2. FORM GRANULARITY: Inside any <form>, wrap each label + input pair inside a `<div class="form-group" data-field-block="true">` so individual form fields can also be reordered visually.
+3. SELF-CONTAINED STYLING: Include clean, scoped CSS inside a `<style>` block (using SuperPrompter's crisp modern aesthetic unless the user specifies a dark/custom palette) plus Google Fonts (`Plus Jakarta Sans`) and Bootstrap 4.5 CDN links.
+4. CLEAN OUTPUT: Return valid JSON matching the requested schema. Never include markdown code fences inside the JSON string fields.
+"""
+
+
+class GeneratedTemplateResponse(BaseModel):
+    template_title: str = Field(description="Short descriptive name of the generated HTML template")
+    design_notes: str = Field(description="1-2 sentence summary of layout structure and blocks included")
+    full_html: str = Field(
+        description="Complete, valid, standalone HTML5 document string including <!DOCTYPE html>, <head>, <style>, and modular <body> blocks"
+    )
+
+
+@app.route("/html_designer", methods=["GET"])
+@login_required
+def html_designer_page():
+    """Renders the AI HTML Template Designer & Visual Drag-and-Drop Editor."""
+    return render_template("html_designer.html", current_user=current_user)
+
+
+@app.route("/api/html_designer/generate", methods=["POST"])
+@login_required
+def api_html_designer_generate():
+    """Generates or refactors a modular HTML5 template from user prompt or seed code."""
+    data = request.get_json() or {}
+    prompt_brief = (data.get("prompt") or "").strip()
+    seed_code = (data.get("seed_code") or "").strip()
+    theme_style = (data.get("theme_style") or "Modern Blue & White SaaS").strip()
+
+    if not prompt_brief and not seed_code:
+        return jsonify({
+            "status": "error",
+            "error": "Please provide either a design prompt or starter HTML code."
+        }), 400
+
+    user_message = (
+        f"DESIGN BRIEF / INSTRUCTIONS:\n{prompt_brief or 'Convert and modularize the provided HTML code into clean draggable blocks.'}\n\n"
+        f"VISUAL THEME PREFERENCE: {theme_style}\n\n"
+    )
+    if seed_code:
+        user_message += f"STARTER / REFERENCE CODE TO TRANSFORM:\n{seed_code}\n\n"
+
+    user_message += (
+        "Ensure every top-level section/form/header/footer has `data-block-name` and every form field group "
+        "has `data-field-block=\"true\"` for two-way visual drag-and-drop editing."
+    )
+
+    try:
+        designer_client = gemma_genai.Client(
+            api_key=os.getenv("GEMINI_API_KEY") or getattr(gemma_client, "api_key", None),
+            http_options=gemma_types.HttpOptions(api_version="v1beta"),
+        )
+
+        response = designer_client.models.generate_content(
+            model="gemini-2.5-flash",
+            config=gemma_types.GenerateContentConfig(
+                system_instruction=HTML_DESIGNER_SYSTEM_INSTRUCTION,
+                temperature=0.35,
+                response_mime_type="application/json",
+                response_schema=GeneratedTemplateResponse,
+            ),
+            contents=[user_message],
+        )
+
+        parsed = json.loads((response.text or "{}").strip())
+
+        return jsonify({
+            "status": "success",
+            "data": parsed,
+        })
+
+    except (APIError, ServerError) as api_err:
+        err_detail = getattr(api_err, "message", None) or str(api_err)
+        err_code = getattr(api_err, "code", "API_ERROR")
+        app.logger.error(f"HTML Designer Gemini API error [{err_code}]: {err_detail}")
+        return jsonify({
+            "status": "error",
+            "error": f"SuperPrompter API Error ({err_code}): {err_detail}",
+        }), 502
+    except Exception as e:
+        app.logger.exception(f"HTML Designer unexpected error: {e}")
+        return jsonify({
+            "status": "error",
+            "error": f"Failed to generate HTML template: {str(e)}",
+        }), 500
+
 
 # --- NEW: Change Password Route ---
 @app.route('/change_password', methods=['GET', 'POST'])
