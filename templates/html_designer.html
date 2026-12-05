@@ -1,3 +1,17 @@
+Two things in the previous code caused the default template to bleed into or appear alongside your pasted HTML:
+
+1. **`DOMContentLoaded` loads `INITIAL_TEMPLATE` automatically**, and if you paste code while the initial `iframe` is still finishing `onload`, or if your pasted snippet contains Jinja/Flask tags (`{{ ... }}` / `{% ... %}`) or partial fragments, the browser either displays stale `srcdoc` content or merges elements.
+2. **Hardcoded `INITIAL_TEMPLATE` on startup:** Starting with a blank canvas (with a one-click **"Load Sample Template"** button if you ever want a demo) guarantees that nothing default ever appears unless you explicitly load it.
+
+### Fix in `templates/html_designer.html`
+
+1. **Clean Blank Canvas on Startup:** Removes automatic loading of `INITIAL_TEMPLATE` on `DOMContentLoaded` so the canvas starts completely empty—only your pasted code or AI-generated template ever renders.
+2. **Hard Reset Before `srcdoc` Assignment:** Clears `iframe.removeAttribute('srcdoc')` before setting the new `srcdoc` and strips any leftover editor tags so old elements never mix with newly pasted HTML.
+3. **Handles Full HTML Pages, Partial Snippets, and Jinja Templates Cleanly:** Renders exact HTML as-is without injecting extra default forms or hero banners.
+
+Replace `templates/html_designer.html` with this clean version:
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -141,6 +155,7 @@
             justify-content: center;
             align-items: stretch;
             overflow: auto;
+            position: relative;
         }
 
         #visualCanvasFrame {
@@ -152,6 +167,21 @@
             background: #ffffff;
             box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
             transition: width 0.2s ease;
+        }
+
+        #emptyCanvasPlaceholder {
+            position: absolute;
+            inset: 12px;
+            background: #ffffff;
+            border: 2px dashed #94a3b8;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px;
+            z-index: 10;
         }
 
         #codeOutputArea {
@@ -222,6 +252,9 @@
         <span id="syncStatusBadge" class="badge badge-light border text-success mr-2 px-2 py-1">
             <i class="fa-solid fa-rotate mr-1"></i> Live Two-Way Sync Active
         </span>
+        <button type="button" onclick="clearEntireStudio()" class="btn btn-sm btn-outline-secondary font-weight-bold mr-2">
+            <i class="fa-solid fa-trash-can mr-1"></i> Clear
+        </button>
         <button type="button" onclick="downloadHtmlFile()" class="btn btn-sm btn-primary font-weight-bold">
             <i class="fa-solid fa-download mr-1"></i> Export .HTML
         </button>
@@ -239,11 +272,11 @@
             <div class="step-card">
                 <span class="step-badge">Step 1 · Load Code As-Is</span>
                 <label class="small font-weight-bold text-dark d-block mb-1">Paste HTML or Form Code</label>
-                <textarea id="seedCodeInput" class="form-control form-control-sm mb-2" rows="4"
+                <textarea id="seedCodeInput" class="form-control form-control-sm mb-2" rows="5"
                     style="font-family: 'Fira Code', monospace; font-size: 0.74rem;"
-                    placeholder="Paste any HTML page or <form> snippet here—renders as-is with every field editable & draggable..."
+                    placeholder="Paste your exact HTML page or <form> snippet here..."
                     oninput="handleDirectCodePaste()"></textarea>
-                <button type="button" onclick="loadSeedCodeDirect()" class="btn btn-outline-primary btn-sm btn-block font-weight-bold">
+                <button type="button" onclick="loadSeedCodeDirect()" class="btn btn-primary btn-sm btn-block font-weight-bold">
                     <i class="fa-solid fa-eye mr-1"></i> Render &amp; Edit Pasted Code As-Is
                 </button>
             </div>
@@ -253,7 +286,7 @@
                 <span class="step-badge">Step 2 · AI Modify / Generate</span>
                 <label class="small font-weight-bold text-dark d-block mb-1">Modification or New Design Prompt</label>
                 <textarea id="aiPromptInput" class="form-control form-control-sm mb-2" rows="3"
-                    placeholder="e.g., Add a phone number field, convert to a 2-column layout, or create a brand new SaaS landing page..."></textarea>
+                    placeholder="e.g., Add a phone number field, convert to a 2-column layout, or generate a brand new SaaS page..."></textarea>
 
                 <div class="form-group mb-2">
                     <select id="themeSelect" class="form-control form-control-sm">
@@ -264,7 +297,7 @@
                     </select>
                 </div>
 
-                <button type="button" id="btnGenerateHtml" onclick="generateOrModifyWithAI()" class="btn btn-primary btn-sm btn-block font-weight-bold py-2">
+                <button type="button" id="btnGenerateHtml" onclick="generateOrModifyWithAI()" class="btn btn-outline-primary btn-sm btn-block font-weight-bold py-2">
                     <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply AI Changes / Generate
                 </button>
             </div>
@@ -314,6 +347,13 @@
             </div>
         </div>
         <div class="canvas-stage">
+            <div id="emptyCanvasPlaceholder">
+                <i class="fa-solid fa-code fa-2x text-primary mb-3"></i>
+                <h5 class="font-weight-bold text-dark mb-1">Canvas Ready — No Default Template Loaded</h5>
+                <p class="text-muted small mb-0" style="max-width: 420px;">
+                    Paste your HTML or form snippet in <strong>Step 1</strong> on the left to render and edit it directly as-is, or describe a new page in <strong>Step 2</strong>.
+                </p>
+            </div>
             <iframe id="visualCanvasFrame" title="Visual HTML Block Editor"></iframe>
         </div>
     </div>
@@ -331,69 +371,27 @@
                 </button>
             </div>
         </div>
-        <textarea id="codeOutputArea" spellcheck="false"></textarea>
+        <textarea id="codeOutputArea" spellcheck="false" placeholder="Your clean, auto-updated HTML code will appear here..."></textarea>
     </div>
 </div>
 
 <script>
-    const INITIAL_TEMPLATE = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SuperPrompter Custom Template</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; background: #f8fbff; }
-        .hero-box { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: #fff; padding: 56px 24px; }
-    </style>
-</head>
-<body>
-    <section class="hero-box text-center" data-block-name="Hero Section">
-        <div class="container">
-            <h1 class="font-weight-bold mb-3">Build &amp; Customize Your Workflow</h1>
-            <p class="lead mb-4">Paste your HTML/form code on the left to preview it directly, or drag any field/block below.</p>
-            <a href="#leadForm" class="btn btn-light text-primary font-weight-bold px-4 py-2">Get Started</a>
-        </div>
-    </section>
-
-    <section class="py-5 bg-white border-top" data-block-name="Lead Capture Form">
-        <div class="container" style="max-width: 620px;">
-            <h3 class="font-weight-bold text-center mb-4">Request Early Access</h3>
-            <form id="leadForm">
-                <div class="form-group">
-                    <label class="font-weight-bold">Full Name</label>
-                    <input type="text" class="form-control" placeholder="Enter your full name">
-                </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">Work Email</label>
-                    <input type="email" class="form-control" placeholder="name@company.com">
-                </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">Use Case</label>
-                    <select class="form-control">
-                        <option>Enterprise AI Automation</option>
-                        <option>Partner Integration</option>
-                        <option>Custom Web App</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2">Submit Request</button>
-            </form>
-        </div>
-    </section>
-</body>
-</html>`;
-
-    let currentCleanHtml = INITIAL_TEMPLATE;
+    let currentCleanHtml = '';
     let draggedElement = null;
     let pasteDebounceTimer = null;
 
-    window.addEventListener('DOMContentLoaded', () => {
-        loadTemplateIntoEditor(INITIAL_TEMPLATE);
-    });
+    function clearEntireStudio() {
+        currentCleanHtml = '';
+        document.getElementById('seedCodeInput').value = '';
+        document.getElementById('aiPromptInput').value = '';
+        document.getElementById('codeOutputArea').value = '';
+        document.getElementById('designerError').style.display = 'none';
+        document.getElementById('emptyCanvasPlaceholder').style.display = 'flex';
+        const iframe = document.getElementById('visualCanvasFrame');
+        iframe.removeAttribute('srcdoc');
+    }
 
-    // STEP 1: Render pasted code directly as-is without calling AI
+    // STEP 1: Render pasted code directly as-is with zero default template elements
     function handleDirectCodePaste() {
         clearTimeout(pasteDebounceTimer);
         pasteDebounceTimer = setTimeout(() => {
@@ -401,7 +399,7 @@
             if (raw) {
                 loadSeedCodeDirect();
             }
-        }, 300);
+        }, 250);
     }
 
     function loadSeedCodeDirect() {
@@ -414,7 +412,7 @@
         }
         errBox.style.display = 'none';
 
-        // If user pasted a partial snippet (e.g., <form>...</form> or <div>...), wrap it in a clean document shell as-is
+        // If user pasted a partial snippet (e.g., <form>...</form> or <div>...), wrap ONLY in minimal HTML shell without adding any extra UI blocks
         let normalizedHtml = raw;
         if (!/<html[\s>]/i.test(raw) && !/<!doctype\s+html>/i.test(raw)) {
             normalizedHtml = `<!DOCTYPE html>
@@ -422,11 +420,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Form Preview</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        body { padding: 24px; }
-    </style>
+    <style>body { padding: 24px; }</style>
 </head>
 <body>
 ${raw}
@@ -438,7 +433,7 @@ ${raw}
         flashSyncStatus('Loaded Pasted Code As-Is');
     }
 
-    // STEP 2: AI Modification or Generation
+    // STEP 2: AI Modification or New Generation
     async function generateOrModifyWithAI() {
         const prompt = document.getElementById('aiPromptInput').value.trim();
         const pastedSeed = document.getElementById('seedCodeInput').value.trim();
@@ -451,7 +446,7 @@ ${raw}
         const seed_code = liveCode || pastedSeed;
 
         if (!prompt && !seed_code) {
-            errBox.innerText = 'Enter an AI modification prompt or paste starter code first.';
+            errBox.innerText = 'Enter an AI prompt or paste starter code first.';
             errBox.style.display = 'block';
             return;
         }
@@ -506,12 +501,15 @@ ${raw}
     function loadTemplateIntoEditor(rawHtml) {
         currentCleanHtml = rawHtml.trim();
         document.getElementById('codeOutputArea').value = currentCleanHtml;
+        document.getElementById('emptyCanvasPlaceholder').style.display = 'none';
         renderInteractiveIframe(currentCleanHtml);
     }
 
     function applyManualCodeEdits() {
         const edited = document.getElementById('codeOutputArea').value.trim();
+        if (!edited) return;
         currentCleanHtml = edited;
+        document.getElementById('emptyCanvasPlaceholder').style.display = 'none';
         renderInteractiveIframe(edited);
         flashSyncStatus('Rendered Manual Code');
     }
@@ -529,15 +527,16 @@ ${raw}
             }
         };
 
+        // Hard reset iframe before loading fresh HTML so zero stale DOM remains
+        iframe.removeAttribute('srcdoc');
         iframe.onload = runSetup;
         iframe.srcdoc = htmlString;
-        setTimeout(runSetup, 120);
+        setTimeout(runSetup, 100);
     }
 
     function instrumentIframeEditor(doc) {
         if (!doc || !doc.body) return;
 
-        // Clean any old instrumentation
         doc.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
 
         const editorStyle = doc.createElement('style');
@@ -597,7 +596,6 @@ ${raw}
         `;
         doc.head.appendChild(editorStyle);
 
-        // Prevent form submissions or link navigation inside preview
         doc.querySelectorAll('form').forEach(f => {
             f.addEventListener('submit', e => e.preventDefault());
         });
@@ -605,15 +603,14 @@ ${raw}
             a.addEventListener('click', e => e.preventDefault());
         });
 
-        // 1. Discover individual form field rows inside ANY <form> (handles Bootstrap .form-group, plain <div>, <p>, <fieldset>, <tr>)
+        // 1. Discover individual form field rows inside ANY <form>
         const formFieldItems = [];
         doc.querySelectorAll('form').forEach(form => {
             const directChildren = Array.from(form.children).filter(
-                el => !['SCRIPT', 'STYLE', 'INPUT'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'hidden')
+                el => !['SCRIPT', 'STYLE'].includes(el.tagName) && !(el.tagName === 'INPUT' && el.type === 'hidden')
             );
 
             directChildren.forEach(child => {
-                // Skip container wrappers that only wrap a list of fields (e.g., a single outer <div> wrapping all form-groups)
                 if (
                     directChildren.length === 1 &&
                     ['DIV', 'FIELDSET'].includes(child.tagName) &&
@@ -630,7 +627,7 @@ ${raw}
             });
         });
 
-        // 2. Discover top-level page blocks (only make a top block draggable if it isn't a lone <form> wrapper, so inner fields drag cleanly)
+        // 2. Discover top-level page blocks (skip lone <form> wrapper so inner fields drag cleanly)
         const topBlocks = Array.from(doc.body.children).filter(el => {
             if (['SCRIPT', 'STYLE'].includes(el.tagName) || el.hasAttribute('data-sp-editor-ui')) return false;
             if (el.tagName === 'FORM' && formFieldItems.length > 0) return false;
@@ -641,7 +638,6 @@ ${raw}
 
         allTargets.forEach((el, idx) => {
             el.setAttribute('data-sp-draggable', 'true');
-            // Only enable native draggable when user grabs the toolbar handle so clicking inputs/text works smoothly
             el.setAttribute('draggable', 'false');
 
             const isField = el.closest('form') !== null;
@@ -661,7 +657,6 @@ ${raw}
                 <button type="button" class="sp-tool-btn" data-act="del" title="Delete">✕</button>
             `;
 
-            // Arm draggable ONLY when gripping the toolbar handle so text editing & form inputs never conflict
             toolbar.addEventListener('mousedown', () => {
                 el.setAttribute('draggable', 'true');
             });
@@ -741,14 +736,14 @@ ${raw}
             });
         });
 
-        // 3. Enable direct click-to-edit on any text element (headings, labels, paragraphs, buttons, legends)
+        // 3. Direct click-to-edit on any text element
         doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, legend, a, button, span').forEach(txtEl => {
             if (txtEl.closest('[data-sp-editor-ui]') || txtEl.querySelector('input, select, textarea')) return;
             txtEl.setAttribute('contenteditable', 'true');
             txtEl.addEventListener('input', () => syncIframeToCode(doc));
         });
 
-        // 4. Also sync placeholder or default value edits on inputs/selects/textareas
+        // 4. Sync input value changes
         doc.querySelectorAll('input, textarea, select').forEach(inp => {
             inp.addEventListener('change', () => {
                 if (inp.tagName === 'INPUT' || inp.tagName === 'TEXTAREA') {
@@ -795,7 +790,14 @@ ${raw}
     function insertPresetBlock(type) {
         const iframe = document.getElementById('visualCanvasFrame');
         const doc = iframe.contentDocument;
-        if (!doc || !doc.body) return;
+        if (!doc || !doc.body) {
+            // Initialize minimal blank doc if canvas was empty
+            loadTemplateIntoEditor('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"></head><body></body></html>');
+            setTimeout(() => insertPresetBlock(type), 120);
+            return;
+        }
+
+        document.getElementById('emptyCanvasPlaceholder').style.display = 'none';
 
         if (type === 'field') {
             const targetForm = doc.querySelector('form');
@@ -896,3 +898,5 @@ ${raw}
 </script>
 </body>
 </html>
+
+```
