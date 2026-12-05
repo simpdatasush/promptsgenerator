@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Template Designer &amp; Visual Editor - SuperPrompter</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-blue: #007bff;
+            --brand-blue-dark: #0056b3;
+            --bg-workspace: #f1f5f9;
+            --border-subtle: #cbd5e1;
+        }
+
+        body {
+            background-color: var(--bg-workspace);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Consistent SuperPrompter Top Navbar */
+        .top-navbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 20px;
+            flex-shrink: 0;
+        }
+        .ai-badge-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #007bff;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            margin-right: 8px;
+        }
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.4px;
+        }
+
+        /* 3-Column Studio Layout */
+        .studio-grid {
+            display: grid;
+            grid-template-columns: 330px 1fr 410px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .studio-pane {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            border-right: 1px solid var(--border-subtle);
+            background: #ffffff;
+        }
+        .studio-pane:last-child {
+            border-right: none;
+        }
+
+        .pane-header {
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .pane-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Canvas Container */
+        .canvas-pane {
+            background: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        #visualCanvasFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Code Editor Textarea */
+        #codeOutputArea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            padding: 14px;
+            outline: none;
+        }
+
+        .block-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            background: #f8fbff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .block-chip:hover {
+            background: #dbeafe;
+            border-color: #007bff;
+        }
+
+        @media (max-width: 1100px) {
+            body { overflow: auto; height: auto; }
+            .studio-grid { grid-template-columns: 1fr; }
+            #visualCanvasFrame { height: 520px; }
+            #codeOutputArea { height: 360px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-navbar d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <div class="ai-badge-logo">AI</div>
+        <span class="brand-title mr-3">SuperPrompter</span>
+        <a href="{{ url_for('landing') }}" class="text-primary small font-weight-bold mr-3">Home</a>
+        <span class="badge badge-primary px-2 py-1">HTML Template Designer &amp; Visual Studio</span>
+    </div>
+    <div class="d-flex align-items-center">
+        <span id="syncStatusBadge" class="badge badge-light border text-success mr-2 px-2 py-1">
+            <i class="fa-solid fa-rotate mr-1"></i> Live Two-Way Sync Active
+        </span>
+        <button onclick="downloadHtmlFile()" class="btn btn-sm btn-primary font-weight-bold">
+            <i class="fa-solid fa-download mr-1"></i> Export .HTML
+        </button>
+    </div>
+</header>
+
+<div class="studio-grid">
+    <!-- PANE 1: AI Prompt / Seed Code + Draggable Block Inserter -->
+    <div class="studio-pane">
+        <div class="pane-header">
+            <span><i class="fa-solid fa-wand-magic-sparkles text-primary mr-1"></i> 1. AI Architect</span>
+        </div>
+        <div class="pane-body">
+            <div class="form-group mb-2">
+                <label class="small font-weight-bold text-muted mb-1">Describe Template or Changes</label>
+                <textarea id="aiPromptInput" class="form-control form-control-sm" rows="3"
+                    placeholder="e.g., Create a SaaS partner onboarding landing page with a Hero section, 3 feature cards, and a lead capture form..."></textarea>
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="small font-weight-bold text-muted mb-1">Optional Seed / Legacy Code</label>
+                <textarea id="seedCodeInput" class="form-control form-control-sm" rows="3" style="font-family: 'Fira Code', monospace; font-size: 0.75rem;"
+                    placeholder="Paste raw HTML/form snippet here to convert into draggable blocks..."></textarea>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="small font-weight-bold text-muted mb-1">Visual Theme</label>
+                <select id="themeSelect" class="form-control form-control-sm">
+                    <option value="Modern Blue & White SaaS" selected>Modern Blue &amp; White SaaS</option>
+                    <option value="Executive Dark Navy & Cyan">Executive Dark Navy &amp; Cyan</option>
+                    <option value="Clean Minimalist Corporate">Clean Minimalist Corporate</option>
+                </select>
+            </div>
+
+            <button id="btnGenerateHtml" onclick="generateHtmlTemplate()" class="btn btn-primary btn-sm btn-block font-weight-bold py-2 mb-3">
+                <i class="fa-solid fa-sparkles mr-1"></i> Generate HTML Template
+            </button>
+
+            <div id="designerError" class="alert alert-danger small py-2" style="display: none;"></div>
+
+            <hr>
+            <div class="small font-weight-bold text-uppercase text-muted mb-2">
+                <i class="fa-solid fa-plus-circle text-primary mr-1"></i> Quick Insert Blocks
+            </div>
+            <button type="button" class="block-chip" onclick="insertPresetBlock('hero')">
+                <span><i class="fa-solid fa-heading mr-2"></i>Hero Banner Section</span>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" class="block-chip" onclick="insertPresetBlock('form')">
+                <span><i class="fa-solid fa-wpforms mr-2"></i>Contact / Lead Form</span>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" class="block-chip" onclick="insertPresetBlock('field')">
+                <span><i class="fa-solid fa-i-cursor mr-2"></i>New Form Input Field</span>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" class="block-chip" onclick="insertPresetBlock('cards')">
+                <span><i class="fa-solid fa-table-columns mr-2"></i>3-Column Feature Grid</span>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- PANE 2: Interactive Drag-and-Drop Visual Canvas -->
+    <div class="canvas-pane border-right">
+        <div class="pane-header">
+            <span><i class="fa-solid fa-up-down-left-right text-primary mr-1"></i> 2. Visual Canvas (Drag Blocks &amp; Form Fields or Click Text)</span>
+            <span class="badge badge-light border text-muted">Interactive Mode</span>
+        </div>
+        <div class="p-2 flex-1 d-flex" style="min-height: 0;">
+            <iframe id="visualCanvasFrame" title="Visual HTML Block Editor"></iframe>
+        </div>
+    </div>
+
+    <!-- PANE 3: Auto-Updated Live HTML Code -->
+    <div class="studio-pane">
+        <div class="pane-header">
+            <span><i class="fa-solid fa-code text-primary mr-1"></i> 3. Live Synced HTML Code</span>
+            <div>
+                <button onclick="applyManualCodeEdits()" class="btn btn-xs btn-outline-secondary py-0 px-2 mr-1" style="font-size: 0.72rem;" title="Push manual code edits to visual canvas">
+                    <i class="fa-solid fa-play"></i> Render
+                </button>
+                <button id="btnCopyCode" onclick="copyCleanHtml()" class="btn btn-xs btn-primary py-0 px-2" style="font-size: 0.72rem;">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                </button>
+            </div>
+        </div>
+        <textarea id="codeOutputArea" spellcheck="false"></textarea>
+    </div>
+</div>
+
+<script>
+    // Default starter template loaded immediately on open
+    const INITIAL_TEMPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperPrompter Custom Template</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; background: #f8fbff; }
+        .hero-box { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: #fff; padding: 64px 24px; }
+        .card-clean { border: 1.5px solid #bfdbfe; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,123,255,0.06); }
+    </style>
+</head>
+<body>
+    <section class="hero-box text-center" data-block-name="Hero Section">
+        <div class="container">
+            <h1 class="font-weight-bold mb-3">Build &amp; Customize Your Workflow</h1>
+            <p class="lead mb-4">Drag any section or form field below to rearrange the layout—your HTML code updates automatically.</p>
+            <a href="#leadForm" class="btn btn-light text-primary font-weight-bold px-4 py-2">Get Started</a>
+        </div>
+    </section>
+
+    <section class="py-5" data-block-name="Feature Highlights">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card card-clean p-4 h-100">
+                        <h5 class="font-weight-bold text-primary">Modular Blocks</h5>
+                        <p class="text-muted mb-0">Reorder entire sections seamlessly using visual drag handles.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card card-clean p-4 h-100">
+                        <h5 class="font-weight-bold text-primary">Dynamic Forms</h5>
+                        <p class="text-muted mb-0">Drag individual form inputs up or down to optimize conversion flow.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card card-clean p-4 h-100">
+                        <h5 class="font-weight-bold text-primary">Instant Code Export</h5>
+                        <p class="text-muted mb-0">Clean production HTML5 stays synchronized after every visual change.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-white border-top" data-block-name="Lead Capture Form">
+        <div class="container" style="max-width: 620px;">
+            <h3 class="font-weight-bold text-center mb-4">Request Early Access</h3>
+            <form id="leadForm">
+                <div class="form-group" data-field-block="true">
+                    <label class="font-weight-bold">Full Name</label>
+                    <input type="text" class="form-control" placeholder="Enter your full name">
+                </div>
+                <div class="form-group" data-field-block="true">
+                    <label class="font-weight-bold">Work Email</label>
+                    <input type="email" class="form-control" placeholder="name@company.com">
+                </div>
+                <div class="form-group" data-field-block="true">
+                    <label class="font-weight-bold">Use Case</label>
+                    <select class="form-control">
+                        <option>Enterprise AI Automation</option>
+                        <option>Partner Integration</option>
+                        <option>Custom Web App</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2">Submit Request</button>
+            </form>
+        </div>
+    </section>
+</body>
+</html>`;
+
+    let currentCleanHtml = INITIAL_TEMPLATE;
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadTemplateIntoEditor(INITIAL_TEMPLATE);
+    });
+
+    async function generateHtmlTemplate() {
+        const prompt = document.getElementById('aiPromptInput').value.trim();
+        const seed_code = document.getElementById('seedCodeInput').value.trim();
+        const theme_style = document.getElementById('themeSelect').value;
+
+        const btn = document.getElementById('btnGenerateHtml');
+        const errBox = document.getElementById('designerError');
+
+        if (!prompt && !seed_code) {
+            errBox.innerText = 'Enter a design description or paste starter HTML code first.';
+            errBox.style.display = 'block';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Generating Template...';
+        errBox.style.display = 'none';
+
+        try {
+            const res = await fetch('/api/html_designer/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt, seed_code, theme_style })
+            });
+            const payload = await res.json();
+
+            if (!res.ok || payload.status !== 'success') {
+                throw new Error(payload.error || 'Template generation failed.');
+            }
+
+            const generatedHtml = payload.data?.full_html || '';
+            if (generatedHtml) {
+                loadTemplateIntoEditor(generatedHtml);
+            }
+        } catch (err) {
+            errBox.innerText = err.message;
+            errBox.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-sparkles mr-1"></i> Generate HTML Template';
+        }
+    }
+
+    function loadTemplateIntoEditor(rawHtml) {
+        currentCleanHtml = formatHtml(rawHtml);
+        document.getElementById('codeOutputArea').value = currentCleanHtml;
+        renderInteractiveIframe(currentCleanHtml);
+    }
+
+    function applyManualCodeEdits() {
+        const edited = document.getElementById('codeOutputArea').value;
+        currentCleanHtml = edited;
+        renderInteractiveIframe(edited);
+    }
+
+    function renderInteractiveIframe(htmlString) {
+        const iframe = document.getElementById('visualCanvasFrame');
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+        doc.open();
+        doc.write(htmlString);
+        doc.close();
+
+        // Inject non-destructive visual drag-and-drop & inline edit instrumentation
+        setTimeout(() => instrumentIframeEditor(doc), 80);
+    }
+
+    function instrumentIframeEditor(doc) {
+        if (!doc || !doc.body) return;
+
+        // 1. Inject editor-only CSS (stripped cleanly during serialization)
+        const editorStyle = doc.createElement('style');
+        editorStyle.setAttribute('data-sp-editor-ui', 'true');
+        editorStyle.textContent = `
+            [data-sp-draggable] {
+                position: relative;
+                transition: outline 0.15s ease, transform 0.15s ease;
+            }
+            [data-sp-draggable]:hover {
+                outline: 2px dashed #007bff !important;
+                outline-offset: -2px;
+            }
+            .sp-drag-over {
+                outline: 3px solid #0056b3 !important;
+                background-color: rgba(0, 123, 255, 0.05) !important;
+            }
+            .sp-block-toolbar {
+                position: absolute;
+                top: 6px;
+                right: 8px;
+                z-index: 9999;
+                background: #007bff;
+                color: #ffffff;
+                font-family: sans-serif;
+                font-size: 11px;
+                font-weight: 700;
+                padding: 3px 8px;
+                border-radius: 6px;
+                display: none;
+                align-items: center;
+                gap: 6px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+                cursor: grab;
+                user-select: none;
+            }
+            [data-sp-draggable]:hover > .sp-block-toolbar {
+                display: inline-flex;
+            }
+            .sp-tool-btn {
+                background: rgba(255,255,255,0.2);
+                border: none;
+                color: #fff;
+                border-radius: 3px;
+                padding: 1px 5px;
+                cursor: pointer;
+                font-size: 11px;
+            }
+            .sp-tool-btn:hover {
+                background: rgba(255,255,255,0.4);
+            }
+        `;
+        doc.head.appendChild(editorStyle);
+
+        // Prevent form submissions inside preview canvas
+        doc.querySelectorAll('form').forEach(f => {
+            f.addEventListener('submit', e => e.preventDefault());
+        });
+
+        // 2. Make top-level sections/blocks and form-groups draggable
+        const topBlocks = Array.from(doc.body.children).filter(el => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+        const formGroups = Array.from(doc.querySelectorAll('.form-group, [data-field-block="true"]'));
+
+        const allTargets = [...new Set([...topBlocks, ...formGroups])];
+        let draggedEl = null;
+
+        allTargets.forEach((el, idx) => {
+            el.setAttribute('data-sp-draggable', 'true');
+            el.setAttribute('draggable', 'true');
+
+            const label = el.getAttribute('data-block-name') ||
+                          (el.classList.contains('form-group') ? 'Form Field' : `${el.tagName.toLowerCase()} #${idx + 1}`);
+
+            // Add floating toolbar
+            const toolbar = doc.createElement('div');
+            toolbar.className = 'sp-block-toolbar';
+            toolbar.setAttribute('data-sp-editor-ui', 'true');
+            toolbar.setAttribute('contenteditable', 'false');
+            toolbar.innerHTML = `
+                <span>⋮⋮ ${label}</span>
+                <button type="button" class="sp-tool-btn" data-act="up" title="Move Up">↑</button>
+                <button type="button" class="sp-tool-btn" data-act="down" title="Move Down">↓</button>
+                <button type="button" class="sp-tool-btn" data-act="del" title="Remove Block">✕</button>
+            `;
+
+            toolbar.querySelector('[data-act="up"]').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (el.previousElementSibling) {
+                    el.parentNode.insertBefore(el, el.previousElementSibling);
+                    syncIframeToCode(doc);
+                }
+            });
+
+            toolbar.querySelector('[data-act="down"]').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (el.nextElementSibling) {
+                    el.parentNode.insertBefore(el.nextElementSibling, el);
+                    syncIframeToCode(doc);
+                }
+            });
+
+            toolbar.querySelector('[data-act="del"]').addEventListener('click', (e) => {
+                e.stopPropagation();
+                el.remove();
+                syncIframeToCode(doc);
+            });
+
+            el.insertBefore(toolbar, el.firstChild);
+
+            // Drag & Drop handlers
+            el.addEventListener('dragstart', (e) => {
+                e.stopPropagation();
+                draggedEl = el;
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            el.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (draggedEl && draggedEl !== el && draggedEl.parentNode === el.parentNode) {
+                    el.classList.add('sp-drag-over');
+                }
+            });
+
+            el.addEventListener('dragleave', (e) => {
+                e.stopPropagation();
+                el.classList.remove('sp-drag-over');
+            });
+
+            el.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                el.classList.remove('sp-drag-over');
+                if (draggedEl && draggedEl !== el && draggedEl.parentNode === el.parentNode) {
+                    const rect = el.getBoundingClientRect();
+                    const insertAfter = (e.clientY - rect.top) > (rect.height / 2);
+                    if (insertAfter) {
+                        el.parentNode.insertBefore(draggedEl, el.nextSibling);
+                    } else {
+                        el.parentNode.insertBefore(draggedEl, el);
+                    }
+                    syncIframeToCode(doc);
+                }
+                draggedEl = null;
+            });
+        });
+
+        // 3. Enable inline text editing on headings, paragraphs, labels, buttons
+        doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, a, button').forEach(txtEl => {
+            if (txtEl.closest('[data-sp-editor-ui]')) return;
+            txtEl.setAttribute('contenteditable', 'true');
+            txtEl.addEventListener('input', () => syncIframeToCode(doc));
+        });
+    }
+
+    function syncIframeToCode(doc) {
+        // Clone the live iframe DOM and strip editor-only toolbars/attributes
+        const clone = doc.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
+        clone.querySelectorAll('[data-sp-draggable]').forEach(n => {
+            n.removeAttribute('data-sp-draggable');
+            n.removeAttribute('draggable');
+            n.classList.remove('sp-drag-over');
+        });
+        clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+
+        const cleanOutput = '<!DOCTYPE html>\n' + formatHtml(clone.outerHTML);
+        currentCleanHtml = cleanOutput;
+        document.getElementById('codeOutputArea').value = cleanOutput;
+
+        const badge = document.getElementById('syncStatusBadge');
+        badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Code Auto-Updated';
+        setTimeout(() => {
+            badge.innerHTML = '<i class="fa-solid fa-rotate mr-1"></i> Live Two-Way Sync Active';
+        }, 1200);
+    }
+
+    function insertPresetBlock(type) {
+        const iframe = document.getElementById('visualCanvasFrame');
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        if (!doc || !doc.body) return;
+
+        if (type === 'field') {
+            const targetForm = doc.querySelector('form');
+            const wrapper = doc.createElement('div');
+            wrapper.className = 'form-group';
+            wrapper.setAttribute('data-field-block', 'true');
+            wrapper.innerHTML = `
+                <label class="font-weight-bold">Company / Organization</label>
+                <input type="text" class="form-control" placeholder="Enter organization name">
+            `;
+            if (targetForm) {
+                const submitBtn = targetForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    targetForm.insertBefore(wrapper, submitBtn);
+                } else {
+                    targetForm.appendChild(wrapper);
+                }
+            } else {
+                doc.body.appendChild(wrapper);
+            }
+        } else if (type === 'hero') {
+            const sec = doc.createElement('section');
+            sec.className = 'py-5 text-center text-white';
+            sec.style.background = 'linear-gradient(135deg, #007bff 0%, #0056b3 100%)';
+            sec.setAttribute('data-block-name', 'New Hero Banner');
+            sec.innerHTML = `
+                <div class="container">
+                    <h2 class="font-weight-bold mb-2">New Section Headline</h2>
+                    <p class="mb-3">Click here to edit this subtitle inline or drag this section anywhere.</p>
+                    <a href="#" class="btn btn-light text-primary font-weight-bold px-4">Call to Action</a>
+                </div>
+            `;
+            doc.body.insertBefore(sec, doc.body.firstChild);
+        } else if (type === 'form') {
+            const sec = doc.createElement('section');
+            sec.className = 'py-5 bg-white border-top';
+            sec.setAttribute('data-block-name', 'Custom Form Block');
+            sec.innerHTML = `
+                <div class="container" style="max-width: 580px;">
+                    <h4 class="font-weight-bold mb-3">Contact Us</h4>
+                    <form>
+                        <div class="form-group" data-field-block="true">
+                            <label class="font-weight-bold">Your Name</label>
+                            <input type="text" class="form-control" placeholder="Jane Doe">
+                        </div>
+                        <div class="form-group" data-field-block="true">
+                            <label class="font-weight-bold">Message</label>
+                            <textarea class="form-control" rows="3" placeholder="How can we help?"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary font-weight-bold">Send Message</button>
+                    </form>
+                </div>
+            `;
+            doc.body.appendChild(sec);
+        } else if (type === 'cards') {
+            const sec = doc.createElement('section');
+            sec.className = 'py-5';
+            sec.setAttribute('data-block-name', '3-Column Cards');
+            sec.innerHTML = `
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card One</h5><p class="text-muted mb-0">Edit description text directly.</p></div></div>
+                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card Two</h5><p class="text-muted mb-0">Edit description text directly.</p></div></div>
+                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card Three</h5><p class="text-muted mb-0">Edit description text directly.</p></div></div>
+                    </div>
+                </div>
+            `;
+            doc.body.appendChild(sec);
+        }
+
+        // Re-sync code and re-attach drag handles to newly added elements
+        syncIframeToCode(doc);
+        renderInteractiveIframe(currentCleanHtml);
+    }
+
+    function formatHtml(html) {
+        return html.replace(/>\s+</g, '>\n<').trim();
+    }
+
+    function copyCleanHtml() {
+        const code = document.getElementById('codeOutputArea').value;
+        navigator.clipboard.writeText(code).then(() => {
+            const btn = document.getElementById('btnCopyCode');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Code';
+            }, 1500);
+        });
+    }
+
+    function downloadHtmlFile() {
+        const code = document.getElementById('codeOutputArea').value;
+        const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'superprompter_template.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>
