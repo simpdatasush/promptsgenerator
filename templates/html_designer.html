@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HTML Template Designer &amp; Visual Editor - SuperPrompter</title>
+    <title>HTML Template Designer &amp; 2D Visual Studio - SuperPrompter</title>
 
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -63,7 +63,7 @@
 
         .studio-grid {
             display: grid;
-            grid-template-columns: 330px minmax(0, 1fr) 390px;
+            grid-template-columns: 340px minmax(0, 1fr) 390px;
             flex: 1 1 auto;
             height: calc(100vh - 52px);
             min-height: 0;
@@ -108,7 +108,7 @@
             border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .step-badge {
@@ -123,6 +123,46 @@
             margin-bottom: 6px;
         }
 
+        /* 2D Layer Tree Outliner */
+        .layer-tree-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            max-height: 210px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        .layer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            user-select: none;
+        }
+        .layer-item:last-child {
+            border-bottom: none;
+        }
+        .layer-item:hover, .layer-item.active {
+            background: #eff6ff;
+            color: #0056b3;
+            font-weight: 600;
+        }
+        .layer-actions button {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            padding: 0 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .layer-actions button:hover {
+            color: #007bff;
+        }
+
+        /* Canvas Container */
         .canvas-pane {
             background: #cbd5e1;
             display: flex;
@@ -196,11 +236,11 @@
             background: #f8fbff;
             border: 1px solid #bfdbfe;
             color: #1e3a8a;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
-            padding: 7px 11px;
-            border-radius: 8px;
-            margin-bottom: 7px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            margin-bottom: 6px;
             cursor: pointer;
             transition: all 0.15s ease;
         }
@@ -232,7 +272,7 @@
         <div class="ai-badge-logo">AI</div>
         <span class="brand-title mr-3">SuperPrompter</span>
         <a href="{{ url_for('landing') }}" class="text-primary small font-weight-bold mr-3">Home</a>
-        <span class="badge badge-primary px-2 py-1">HTML Template Designer &amp; Visual Studio</span>
+        <span class="badge badge-primary px-2 py-1">HTML Template Designer &amp; 2D Visual Studio</span>
     </div>
     <div class="d-flex align-items-center">
         <span id="syncStatusBadge" class="badge badge-light border text-success mr-2 px-2 py-1">
@@ -248,75 +288,80 @@
 </header>
 
 <div class="studio-grid" id="studioGrid">
-    <!-- PANE 1: Step 1 (Direct Code Load) + Step 2 (AI Modify/Generate) + Quick Blocks -->
+    <!-- PANE 1: Step 1 (Direct Code Load) + 2D Layer Tree + Step 2 (AI Modify) + Quick Insert -->
     <div class="studio-pane">
         <div class="pane-header">
-            <span><i class="fa-solid fa-sliders text-primary mr-1"></i> 1. Input &amp; Studio Controls</span>
+            <span><i class="fa-solid fa-layer-group text-primary mr-1"></i> 1. Studio &amp; 2D Layers</span>
         </div>
         <div class="pane-body">
-            <!-- STEP 1: Direct Code Paste & Instant Visual Editor Load -->
+            <!-- STEP 1: Direct Code Paste -->
             <div class="step-card">
-                <span class="step-badge">Step 1 · Load Code As-Is</span>
-                <label class="small font-weight-bold text-dark d-block mb-1">Paste HTML or Form Code</label>
-                <textarea id="seedCodeInput" class="form-control form-control-sm mb-2" rows="5"
+                <span class="step-badge">Step 1 · Paste Code As-Is</span>
+                <textarea id="seedCodeInput" class="form-control form-control-sm mb-2" rows="4"
                     style="font-family: 'Fira Code', monospace; font-size: 0.74rem;"
-                    placeholder="Paste your exact HTML page or <form> snippet here..."
+                    placeholder="Paste your HTML or <form> code here..."
                     oninput="handleDirectCodePaste()"></textarea>
                 <button type="button" onclick="loadSeedCodeDirect()" class="btn btn-primary btn-sm btn-block font-weight-bold">
-                    <i class="fa-solid fa-eye mr-1"></i> Render &amp; Edit Pasted Code As-Is
+                    <i class="fa-solid fa-play mr-1"></i> Render Pasted Code As-Is
                 </button>
             </div>
 
-            <!-- STEP 2: AI Modification or New Generation -->
-            <div class="step-card">
-                <span class="step-badge">Step 2 · AI Modify / Generate</span>
-                <label class="small font-weight-bold text-dark d-block mb-1">Modification or New Design Prompt</label>
-                <textarea id="aiPromptInput" class="form-control form-control-sm mb-2" rows="3"
-                    placeholder="e.g., Add a phone number field, convert to a 2-column layout, or generate a brand new SaaS page..."></textarea>
-
-                <div class="form-group mb-2">
-                    <select id="themeSelect" class="form-control form-control-sm">
-                        <option value="Keep Existing Style / Modern Blue" selected>Preserve Style / Modern Blue</option>
-                        <option value="Modern Blue & White SaaS">Modern Blue &amp; White SaaS</option>
-                        <option value="Executive Dark Navy & Cyan">Executive Dark Navy &amp; Cyan</option>
-                        <option value="Clean Minimalist Corporate">Clean Minimalist Corporate</option>
-                    </select>
-                </div>
-
-                <button type="button" id="btnGenerateHtml" onclick="generateOrModifyWithAI()" class="btn btn-outline-primary btn-sm btn-block font-weight-bold py-2">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply AI Changes / Generate
-                </button>
+            <!-- 2D SCENE LAYER OUTLINER (CAD-Style Hierarchy) -->
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small font-weight-bold text-uppercase text-muted">
+                    <i class="fa-solid fa-sitemap text-primary mr-1"></i> 2D Canvas Layers
+                </span>
+                <span class="badge badge-light border text-muted" id="layerCountBadge">0 items</span>
             </div>
-
-            <div id="designerError" class="alert alert-danger small py-2" style="display: none;"></div>
+            <div class="layer-tree-box" id="layerTreeContainer">
+                <div class="p-3 text-center text-muted small">Render code to inspect &amp; reorder layers</div>
+            </div>
 
             <!-- Quick Block Inserter -->
-            <div class="small font-weight-bold text-uppercase text-muted mb-2 mt-2">
-                <i class="fa-solid fa-plus-circle text-primary mr-1"></i> Insert New Blocks / Fields
+            <div class="small font-weight-bold text-uppercase text-muted mb-1">
+                <i class="fa-solid fa-plus-circle text-primary mr-1"></i> Add Form Field / Block
             </div>
-            <button type="button" class="block-chip" onclick="insertPresetBlock('field')">
-                <span><i class="fa-solid fa-i-cursor mr-2"></i>New Form Input Field</span>
-                <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button" class="block-chip" onclick="insertPresetBlock('hero')">
-                <span><i class="fa-solid fa-heading mr-2"></i>Hero Banner Section</span>
-                <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button" class="block-chip" onclick="insertPresetBlock('form')">
-                <span><i class="fa-solid fa-wpforms mr-2"></i>Contact / Lead Form</span>
-                <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button" class="block-chip" onclick="insertPresetBlock('cards')">
-                <span><i class="fa-solid fa-table-columns mr-2"></i>3-Column Feature Grid</span>
-                <i class="fa-solid fa-plus"></i>
-            </button>
+            <div class="row no-gutters mb-2">
+                <div class="col-6 pr-1">
+                    <button type="button" class="block-chip" onclick="insertPresetBlock('field')">
+                        <span>+ Text Field</span>
+                    </button>
+                </div>
+                <div class="col-6 pl-1">
+                    <button type="button" class="block-chip" onclick="insertPresetBlock('select')">
+                        <span>+ Dropdown</span>
+                    </button>
+                </div>
+                <div class="col-6 pr-1">
+                    <button type="button" class="block-chip" onclick="insertPresetBlock('hero')">
+                        <span>+ Hero Block</span>
+                    </button>
+                </div>
+                <div class="col-6 pl-1">
+                    <button type="button" class="block-chip" onclick="insertPresetBlock('form')">
+                        <span>+ New Form</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: AI Modification / Generation -->
+            <div class="step-card mb-0">
+                <span class="step-badge">Step 2 · AI Modify / Generate</span>
+                <textarea id="aiPromptInput" class="form-control form-control-sm mb-2" rows="2"
+                    placeholder="e.g., Arrange fields in 2 columns, add phone & company inputs..."></textarea>
+                <button type="button" id="btnGenerateHtml" onclick="generateOrModifyWithAI()" class="btn btn-outline-primary btn-sm btn-block font-weight-bold">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply AI Changes
+                </button>
+            </div>
+
+            <div id="designerError" class="alert alert-danger small py-2 mt-2" style="display: none;"></div>
         </div>
     </div>
 
-    <!-- PANE 2: Interactive Drag-and-Drop Visual Canvas -->
+    <!-- PANE 2: Interactive 2D Visual Canvas -->
     <div class="canvas-pane">
         <div class="pane-header">
-            <span><i class="fa-solid fa-up-down-left-right text-primary mr-1"></i> 2. Visual Canvas (Click Text to Edit · Drag ⋮⋮ Handle to Move)</span>
+            <span><i class="fa-solid fa-vector-square text-primary mr-1"></i> 2. 2D Visual Canvas (Drag ⋮⋮ Handle to Move · Click Text to Edit)</span>
             <div class="btn-group btn-group-sm" role="group">
                 <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('100%')" title="Desktop View">
                     <i class="fa-solid fa-desktop"></i>
@@ -327,20 +372,20 @@
                 <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('390px')" title="Mobile View">
                     <i class="fa-solid fa-mobile-screen"></i>
                 </button>
-                <button type="button" id="btnExpandCanvas" class="btn btn-outline-primary py-0 px-2" style="font-size: 0.72rem;" onclick="toggleExpandCanvas()" title="Expand / Restore Canvas">
+                <button type="button" id="btnExpandCanvas" class="btn btn-outline-primary py-0 px-2" style="font-size: 0.72rem;" onclick="toggleExpandCanvas()">
                     <i class="fa-solid fa-expand"></i> Expand
                 </button>
             </div>
         </div>
         <div class="canvas-stage">
             <div id="emptyCanvasPlaceholder">
-                <i class="fa-solid fa-code fa-2x text-primary mb-3"></i>
-                <h5 class="font-weight-bold text-dark mb-1">Canvas Ready — No Default Template Loaded</h5>
-                <p class="text-muted small mb-0" style="max-width: 420px;">
-                    Paste your HTML or form snippet in <strong>Step 1</strong> on the left to render and edit it directly as-is, or describe a new page in <strong>Step 2</strong>.
+                <i class="fa-solid fa-vector-square fa-2x text-primary mb-3"></i>
+                <h5 class="font-weight-bold text-dark mb-1">2D Visual Canvas Ready</h5>
+                <p class="text-muted small mb-0" style="max-width: 430px;">
+                    Paste your HTML or <code>&lt;form&gt;</code> code in <strong>Step 1</strong> on the left. Every form field and block becomes a selectable 2D object you can drag, reorder, duplicate, or edit inline.
                 </p>
             </div>
-            <iframe id="visualCanvasFrame" title="Visual HTML Block Editor"></iframe>
+            <iframe id="visualCanvasFrame" title="2D Visual HTML Block Editor"></iframe>
         </div>
     </div>
 
@@ -349,7 +394,7 @@
         <div class="pane-header">
             <span><i class="fa-solid fa-code text-primary mr-1"></i> 3. Live Synced Code</span>
             <div>
-                <button type="button" onclick="applyManualCodeEdits()" class="btn btn-xs btn-outline-secondary py-0 px-2 mr-1" style="font-size: 0.72rem;" title="Push manual code edits to visual canvas">
+                <button type="button" onclick="applyManualCodeEdits()" class="btn btn-xs btn-outline-secondary py-0 px-2 mr-1" style="font-size: 0.72rem;" title="Push manual code edits to canvas">
                     <i class="fa-solid fa-play"></i> Render
                 </button>
                 <button type="button" id="btnCopyCode" onclick="copyCleanHtml()" class="btn btn-xs btn-primary py-0 px-2" style="font-size: 0.72rem;">
@@ -357,34 +402,36 @@
                 </button>
             </div>
         </div>
-        <textarea id="codeOutputArea" spellcheck="false" placeholder="Your clean, auto-updated HTML code will appear here..."></textarea>
+        <textarea id="codeOutputArea" spellcheck="false" placeholder="Live synced HTML code appears here..."></textarea>
     </div>
 </div>
 
 <script>
     let currentCleanHtml = '';
-    let draggedElement = null;
     let pasteDebounceTimer = null;
+    let sceneNodes = [];
 
     function clearEntireStudio() {
         currentCleanHtml = '';
+        sceneNodes = [];
         document.getElementById('seedCodeInput').value = '';
         document.getElementById('aiPromptInput').value = '';
         document.getElementById('codeOutputArea').value = '';
         document.getElementById('designerError').style.display = 'none';
         document.getElementById('emptyCanvasPlaceholder').style.display = 'flex';
+        document.getElementById('layerTreeContainer').innerHTML =
+            '<div class="p-3 text-center text-muted small">Render code to inspect &amp; reorder layers</div>';
+        document.getElementById('layerCountBadge').innerText = '0 items';
         const iframe = document.getElementById('visualCanvasFrame');
         iframe.removeAttribute('srcdoc');
     }
 
-    // STEP 1: Render pasted code directly as-is with zero default template elements
+    // STEP 1: Render pasted code directly as-is
     function handleDirectCodePaste() {
         clearTimeout(pasteDebounceTimer);
         pasteDebounceTimer = setTimeout(() => {
             const raw = document.getElementById('seedCodeInput').value.trim();
-            if (raw) {
-                loadSeedCodeDirect();
-            }
+            if (raw) loadSeedCodeDirect();
         }, 250);
     }
 
@@ -398,7 +445,6 @@
         }
         errBox.style.display = 'none';
 
-        // If user pasted a partial snippet (e.g., <form>...</form> or <div>...), wrap ONLY in minimal HTML shell without adding any extra UI blocks
         let normalizedHtml = raw;
         if (!/<html[\s>]/i.test(raw) && !/<!doctype\s+html>/i.test(raw)) {
             normalizedHtml = `<!DOCTYPE html>
@@ -407,7 +453,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>body { padding: 24px; }</style>
+    <style>body { padding: 28px; }</style>
 </head>
 <body>
 ${raw}
@@ -419,16 +465,14 @@ ${raw}
         flashSyncStatus('Loaded Pasted Code As-Is');
     }
 
-    // STEP 2: AI Modification or New Generation
+    // STEP 2: AI Modification or Generation
     async function generateOrModifyWithAI() {
         const prompt = document.getElementById('aiPromptInput').value.trim();
         const pastedSeed = document.getElementById('seedCodeInput').value.trim();
         const liveCode = document.getElementById('codeOutputArea').value.trim();
-        const theme_style = document.getElementById('themeSelect').value;
 
         const btn = document.getElementById('btnGenerateHtml');
         const errBox = document.getElementById('designerError');
-
         const seed_code = liveCode || pastedSeed;
 
         if (!prompt && !seed_code) {
@@ -446,9 +490,9 @@ ${raw}
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    prompt: prompt || 'Refactor and enhance the layout cleanly while keeping all existing form fields.',
+                    prompt: prompt || 'Enhance layout structure cleanly while preserving all form fields.',
                     seed_code,
-                    theme_style
+                    theme_style: 'Preserve Style / Modern Blue'
                 })
             });
             const payload = await res.json();
@@ -467,7 +511,7 @@ ${raw}
             errBox.style.display = 'block';
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply AI Changes / Generate';
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Apply AI Changes';
         }
     }
 
@@ -509,41 +553,42 @@ ${raw}
             const doc = iframe.contentDocument;
             if (doc && doc.body) {
                 instrumented = true;
-                instrumentIframeEditor(doc);
+                instrument2DCanvas(doc);
             }
         };
 
-        // Hard reset iframe before loading fresh HTML so zero stale DOM remains
         iframe.removeAttribute('srcdoc');
         iframe.onload = runSetup;
         iframe.srcdoc = htmlString;
         setTimeout(runSetup, 100);
     }
 
-    function instrumentIframeEditor(doc) {
+    /**
+     * 2D CAD / Figma-style Scene Graph & Pointer Dragging
+     * 1. Groups bare <label> + <input>/<select>/<textarea> siblings inside forms into clean field units.
+     * 2. Uses pointer-based dragging (mousedown -> mousemove -> mouseup) with a live blue insertion line.
+     */
+    function instrument2DCanvas(doc) {
         if (!doc || !doc.body) return;
 
         doc.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
 
-        const editorStyle = doc.createElement('style');
-        editorStyle.setAttribute('data-sp-editor-ui', 'true');
-        editorStyle.textContent = `
-            [data-sp-draggable] {
+        // Inject 2D Gizmo & Drop-Line Styles
+        const gizmoStyle = doc.createElement('style');
+        gizmoStyle.setAttribute('data-sp-editor-ui', 'true');
+        gizmoStyle.textContent = `
+            [data-sp-node] {
                 position: relative !important;
-                transition: outline 0.12s ease;
+                transition: outline 0.1s ease, background-color 0.1s ease;
             }
-            [data-sp-draggable]:hover {
-                outline: 2px dashed #007bff !important;
-                outline-offset: -2px;
+            [data-sp-node]:hover, [data-sp-node].sp-selected {
+                outline: 2px solid #007bff !important;
+                outline-offset: 1px;
             }
-            .sp-drag-over {
-                outline: 3px solid #0056b3 !important;
-                background-color: rgba(0, 123, 255, 0.06) !important;
-            }
-            .sp-block-toolbar {
+            .sp-gizmo-bar {
                 position: absolute;
-                top: 2px;
-                right: 4px;
+                top: -22px;
+                right: 0;
                 z-index: 2147483647;
                 background: #007bff;
                 color: #ffffff;
@@ -551,185 +596,233 @@ ${raw}
                 font-size: 11px;
                 font-weight: 700;
                 padding: 2px 7px;
-                border-radius: 5px;
+                border-radius: 5px 5px 0 0;
                 display: none;
                 align-items: center;
                 gap: 5px;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.28);
-                cursor: grab;
+                box-shadow: 0 -2px 8px rgba(0,0,0,0.18);
                 user-select: none;
             }
-            [data-sp-draggable]:hover > .sp-block-toolbar {
+            [data-sp-node]:hover > .sp-gizmo-bar,
+            [data-sp-node].sp-selected > .sp-gizmo-bar {
                 display: inline-flex;
             }
-            .sp-tool-btn {
+            .sp-drag-handle {
+                cursor: ns-resize;
+                padding: 0 4px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .sp-gbtn {
                 background: rgba(255,255,255,0.22);
                 border: none;
                 color: #fff;
                 border-radius: 3px;
-                padding: 1px 5px;
+                padding: 0 5px;
                 cursor: pointer;
                 font-size: 11px;
-                line-height: 1.3;
+                line-height: 1.4;
             }
-            .sp-tool-btn:hover {
+            .sp-gbtn:hover {
                 background: rgba(255,255,255,0.45);
+            }
+            .sp-drop-indicator {
+                height: 4px;
+                background: #007bff;
+                border-radius: 2px;
+                margin: 4px 0;
+                box-shadow: 0 0 8px rgba(0, 123, 255, 0.8);
+                pointer-events: none;
+            }
+            .sp-dragging-ghost {
+                opacity: 0.45 !important;
+                outline: 2px dashed #0056b3 !important;
             }
             [contenteditable="true"]:focus {
                 outline: 2px solid #38bdf8 !important;
                 border-radius: 3px;
             }
         `;
-        doc.head.appendChild(editorStyle);
+        doc.head.appendChild(gizmoStyle);
 
-        doc.querySelectorAll('form').forEach(f => {
-            f.addEventListener('submit', e => e.preventDefault());
-        });
-        doc.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', e => e.preventDefault());
-        });
+        doc.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
+        doc.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
-        // 1. Discover individual form field rows inside ANY <form>
-        const formFieldItems = [];
+        // Normalize bare <label> + <input> pairs inside forms so they act as single movable 2D objects
         doc.querySelectorAll('form').forEach(form => {
-            const directChildren = Array.from(form.children).filter(
-                el => !['SCRIPT', 'STYLE'].includes(el.tagName) && !(el.tagName === 'INPUT' && el.type === 'hidden')
-            );
-
-            directChildren.forEach(child => {
+            const children = Array.from(form.children);
+            for (let i = 0; i < children.length - 1; i++) {
+                const curr = children[i];
+                const next = children[i + 1];
                 if (
-                    directChildren.length === 1 &&
-                    ['DIV', 'FIELDSET'].includes(child.tagName) &&
-                    child.children.length > 1
+                    curr.tagName === 'LABEL' &&
+                    ['INPUT', 'SELECT', 'TEXTAREA'].includes(next.tagName) &&
+                    next.type !== 'hidden'
                 ) {
-                    Array.from(child.children).forEach(sub => {
-                        if (!['SCRIPT', 'STYLE'].includes(sub.tagName)) {
-                            formFieldItems.push(sub);
-                        }
-                    });
-                } else {
-                    formFieldItems.push(child);
+                    const wrapper = doc.createElement('div');
+                    wrapper.className = 'sp-field-unit mb-3';
+                    form.insertBefore(wrapper, curr);
+                    wrapper.appendChild(curr);
+                    wrapper.appendChild(next);
                 }
+            }
+        });
+
+        // Build 2D Scene Graph: discover form field rows AND top-level layout sections
+        const fieldUnits = [];
+        doc.querySelectorAll('form').forEach(form => {
+            // Find the deepest container holding the form fields (handles <form><div class="card-body">...</div></form>)
+            let container = form;
+            while (
+                container.children.length === 1 &&
+                ['DIV', 'FIELDSET'].includes(container.children[0].tagName) &&
+                container.children[0].querySelector('input, select, textarea, button')
+            ) {
+                container = container.children[0];
+            }
+
+            Array.from(container.children).forEach(child => {
+                if (['SCRIPT', 'STYLE'].includes(child.tagName)) return;
+                if (child.tagName === 'INPUT' && child.type === 'hidden') return;
+                fieldUnits.push(child);
             });
         });
 
-        // 2. Discover top-level page blocks (skip lone <form> wrapper so inner fields drag cleanly)
-        const topBlocks = Array.from(doc.body.children).filter(el => {
+        const topSections = Array.from(doc.body.children).filter(el => {
             if (['SCRIPT', 'STYLE'].includes(el.tagName) || el.hasAttribute('data-sp-editor-ui')) return false;
-            if (el.tagName === 'FORM' && formFieldItems.length > 0) return false;
+            // If this top element IS a form (or only wraps a single form), let its inner fields be the draggable objects
+            if (el.tagName === 'FORM' && fieldUnits.length > 0) return false;
+            if (el.querySelector('form') && el.querySelectorAll('section, header, footer, form').length === 1 && fieldUnits.length > 0) {
+                return false;
+            }
             return true;
         });
 
-        const allTargets = [...new Set([...topBlocks, ...formFieldItems])];
+        const targets = [...new Set([...topSections, ...fieldUnits])];
+        sceneNodes = [];
 
-        allTargets.forEach((el, idx) => {
-            el.setAttribute('data-sp-draggable', 'true');
-            el.setAttribute('draggable', 'false');
+        // Pointer-based CAD drag state
+        let activeDragEl = null;
+        const dropIndicator = doc.createElement('div');
+        dropIndicator.className = 'sp-drop-indicator';
+        dropIndicator.setAttribute('data-sp-editor-ui', 'true');
+
+        targets.forEach((el, idx) => {
+            const nodeId = `sp_node_${idx}`;
+            el.setAttribute('data-sp-node', nodeId);
 
             const isField = el.closest('form') !== null;
-            const labelEl = isField ? el.querySelector('label, legend') : el.querySelector('h1, h2, h3, h4');
-            const fallbackName = isField ? `Field #${idx + 1}` : `${el.tagName.toLowerCase()} #${idx + 1}`;
-            const label = el.getAttribute('data-block-name') ||
-                          (labelEl ? labelEl.innerText.trim().slice(0, 22) : fallbackName);
+            const labelEl = isField
+                ? el.querySelector('label, legend, button, input[type="submit"]')
+                : el.querySelector('h1, h2, h3, h4, legend');
 
-            const toolbar = doc.createElement('div');
-            toolbar.className = 'sp-block-toolbar';
-            toolbar.setAttribute('data-sp-editor-ui', 'true');
-            toolbar.setAttribute('contenteditable', 'false');
-            toolbar.innerHTML = `
-                <span class="sp-drag-grip" title="Drag to reorder">⋮⋮ ${label}</span>
-                <button type="button" class="sp-tool-btn" data-act="up" title="Move Up">↑</button>
-                <button type="button" class="sp-tool-btn" data-act="down" title="Move Down">↓</button>
-                <button type="button" class="sp-tool-btn" data-act="del" title="Delete">✕</button>
+            let labelText = el.getAttribute('data-block-name') || '';
+            if (!labelText && labelEl) {
+                labelText = (labelEl.innerText || labelEl.value || labelEl.placeholder || '').trim();
+            }
+            if (!labelText) {
+                const inp = el.querySelector('input, select, textarea');
+                labelText = inp ? (inp.placeholder || inp.name || inp.type) : `${el.tagName.toLowerCase()} #${idx + 1}`;
+            }
+            labelText = labelText.slice(0, 24);
+
+            sceneNodes.push({ id: nodeId, label: labelText, isField, el });
+
+            // Create 2D Gizmo Toolbar
+            const gizmo = doc.createElement('div');
+            gizmo.className = 'sp-gizmo-bar';
+            gizmo.setAttribute('data-sp-editor-ui', 'true');
+            gizmo.setAttribute('contenteditable', 'false');
+            gizmo.innerHTML = `
+                <span class="sp-drag-handle" title="Drag up or down to reorder">⋮⋮ ${labelText}</span>
+                <button type="button" class="sp-gbtn" data-act="up" title="Move Up">↑</button>
+                <button type="button" class="sp-gbtn" data-act="down" title="Move Down">↓</button>
+                <button type="button" class="sp-gbtn" data-act="dup" title="Duplicate">⧉</button>
+                <button type="button" class="sp-gbtn" data-act="del" title="Delete">✕</button>
             `;
 
-            toolbar.addEventListener('mousedown', () => {
-                el.setAttribute('draggable', 'true');
-            });
-            toolbar.addEventListener('mouseup', () => {
-                el.setAttribute('draggable', 'false');
-            });
-
-            toolbar.querySelector('[data-act="up"]').addEventListener('click', (e) => {
+            // Pointer-based Drag Start (reliable in all browsers, zero HTML5 drag bugs)
+            gizmo.querySelector('.sp-drag-handle').addEventListener('mousedown', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                const prev = findSiblingDraggable(el, 'prev');
-                if (prev) {
-                    el.parentNode.insertBefore(el, prev);
-                    syncIframeToCode(doc);
-                }
+                activeDragEl = el;
+                el.classList.add('sp-dragging-ghost');
             });
 
-            toolbar.querySelector('[data-act="down"]').addEventListener('click', (e) => {
-                e.preventDefault();
+            gizmo.querySelector('[data-act="up"]').addEventListener('click', (e) => {
                 e.stopPropagation();
-                const next = findSiblingDraggable(el, 'next');
-                if (next) {
-                    el.parentNode.insertBefore(next, el);
-                    syncIframeToCode(doc);
-                }
+                moveNodeSibling(doc, el, 'up');
             });
-
-            toolbar.querySelector('[data-act="del"]').addEventListener('click', (e) => {
-                e.preventDefault();
+            gizmo.querySelector('[data-act="down"]').addEventListener('click', (e) => {
+                e.stopPropagation();
+                moveNodeSibling(doc, el, 'down');
+            });
+            gizmo.querySelector('[data-act="dup"]').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const cloneNode = el.cloneNode(true);
+                cloneNode.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
+                el.parentNode.insertBefore(cloneNode, el.nextSibling);
+                syncIframeToCode(doc);
+                instrument2DCanvas(doc);
+            });
+            gizmo.querySelector('[data-act="del"]').addEventListener('click', (e) => {
                 e.stopPropagation();
                 el.remove();
                 syncIframeToCode(doc);
+                instrument2DCanvas(doc);
             });
 
-            el.insertBefore(toolbar, el.firstChild);
-
-            el.addEventListener('dragstart', (e) => {
-                e.stopPropagation();
-                draggedElement = el;
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', label);
+            el.addEventListener('click', (e) => {
+                if (e.target.closest('[data-sp-editor-ui]')) return;
+                selectSceneNode(doc, nodeId);
             });
 
-            el.addEventListener('dragend', () => {
-                el.setAttribute('draggable', 'false');
-                doc.querySelectorAll('.sp-drag-over').forEach(n => n.classList.remove('sp-drag-over'));
-            });
-
-            el.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (draggedElement && draggedElement !== el && draggedElement.parentNode === el.parentNode) {
-                    el.classList.add('sp-drag-over');
-                }
-            });
-
-            el.addEventListener('dragleave', (e) => {
-                e.stopPropagation();
-                el.classList.remove('sp-drag-over');
-            });
-
-            el.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                el.classList.remove('sp-drag-over');
-                if (draggedElement && draggedElement !== el && draggedElement.parentNode === el.parentNode) {
-                    const rect = el.getBoundingClientRect();
-                    const insertAfter = (e.clientY - rect.top) > (rect.height / 2);
-                    if (insertAfter) {
-                        el.parentNode.insertBefore(draggedElement, el.nextSibling);
-                    } else {
-                        el.parentNode.insertBefore(draggedElement, el);
-                    }
-                    syncIframeToCode(doc);
-                }
-                draggedElement = null;
-            });
+            el.insertBefore(gizmo, el.firstChild);
         });
 
-        // 3. Direct click-to-edit on any text element
+        // Document-level pointer move & drop for smooth 2D reordering
+        doc.addEventListener('mousemove', (e) => {
+            if (!activeDragEl) return;
+            const siblings = Array.from(activeDragEl.parentNode.children).filter(
+                c => c !== activeDragEl && c.hasAttribute('data-sp-node')
+            );
+            let inserted = false;
+            for (const sib of siblings) {
+                const rect = sib.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                if (e.clientY < midY) {
+                    sib.parentNode.insertBefore(dropIndicator, sib);
+                    inserted = true;
+                    break;
+                }
+            }
+            if (!inserted && siblings.length > 0) {
+                const lastSib = siblings[siblings.length - 1];
+                lastSib.parentNode.insertBefore(dropIndicator, lastSib.nextSibling);
+            }
+        });
+
+        doc.addEventListener('mouseup', () => {
+            if (!activeDragEl) return;
+            activeDragEl.classList.remove('sp-dragging-ghost');
+            if (dropIndicator.parentNode) {
+                dropIndicator.parentNode.insertBefore(activeDragEl, dropIndicator);
+                dropIndicator.remove();
+                syncIframeToCode(doc);
+                instrument2DCanvas(doc);
+            }
+            activeDragEl = null;
+        });
+
+        // Direct click-to-edit text
         doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, legend, a, button, span').forEach(txtEl => {
             if (txtEl.closest('[data-sp-editor-ui]') || txtEl.querySelector('input, select, textarea')) return;
             txtEl.setAttribute('contenteditable', 'true');
             txtEl.addEventListener('input', () => syncIframeToCode(doc));
         });
 
-        // 4. Sync input value changes
+        // Sync input placeholder/value changes
         doc.querySelectorAll('input, textarea, select').forEach(inp => {
             inp.addEventListener('change', () => {
                 if (inp.tagName === 'INPUT' || inp.tagName === 'TEXTAREA') {
@@ -738,24 +831,85 @@ ${raw}
                 syncIframeToCode(doc);
             });
         });
+
+        renderLayerOutliner(doc);
     }
 
-    function findSiblingDraggable(el, direction) {
-        let sib = direction === 'prev' ? el.previousElementSibling : el.nextElementSibling;
-        while (sib) {
-            if (sib.hasAttribute('data-sp-draggable')) return sib;
-            sib = direction === 'prev' ? sib.previousElementSibling : sib.nextElementSibling;
+    function moveNodeSibling(doc, el, direction) {
+        let sib = direction === 'up' ? el.previousElementSibling : el.nextElementSibling;
+        while (sib && !sib.hasAttribute('data-sp-node')) {
+            sib = direction === 'up' ? sib.previousElementSibling : sib.nextElementSibling;
         }
-        return null;
+        if (sib) {
+            if (direction === 'up') {
+                el.parentNode.insertBefore(el, sib);
+            } else {
+                el.parentNode.insertBefore(sib, el);
+            }
+            syncIframeToCode(doc);
+            instrument2DCanvas(doc);
+        }
+    }
+
+    function selectSceneNode(doc, nodeId) {
+        doc.querySelectorAll('[data-sp-node]').forEach(n => n.classList.remove('sp-selected'));
+        const target = doc.querySelector(`[data-sp-node="${nodeId}"]`);
+        if (target) {
+            target.classList.add('sp-selected');
+            target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        document.querySelectorAll('.layer-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.nodeId === nodeId);
+        });
+    }
+
+    function renderLayerOutliner(doc) {
+        const container = document.getElementById('layerTreeContainer');
+        document.getElementById('layerCountBadge').innerText = `${sceneNodes.length} items`;
+
+        if (sceneNodes.length === 0) {
+            container.innerHTML = '<div class="p-3 text-center text-muted small">No editable blocks detected</div>';
+            return;
+        }
+
+        container.innerHTML = '';
+        sceneNodes.forEach(node => {
+            const row = document.createElement('div');
+            row.className = 'layer-item';
+            row.dataset.nodeId = node.id;
+            const icon = node.isField ? 'fa-i-cursor text-primary' : 'fa-layer-group text-info';
+            row.innerHTML = `
+                <span class="text-truncate mr-2"><i class="fa-solid ${icon} mr-2"></i>${node.label}</span>
+                <div class="layer-actions flex-shrink-0">
+                    <button type="button" title="Move Up" data-act="up">↑</button>
+                    <button type="button" title="Move Down" data-act="down">↓</button>
+                    <button type="button" title="Delete" data-act="del">✕</button>
+                </div>
+            `;
+
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('button')) return;
+                selectSceneNode(doc, node.id);
+            });
+
+            row.querySelector('[data-act="up"]').addEventListener('click', () => moveNodeSibling(doc, node.el, 'up'));
+            row.querySelector('[data-act="down"]').addEventListener('click', () => moveNodeSibling(doc, node.el, 'down'));
+            row.querySelector('[data-act="del"]').addEventListener('click', () => {
+                node.el.remove();
+                syncIframeToCode(doc);
+                instrument2DCanvas(doc);
+            });
+
+            container.appendChild(row);
+        });
     }
 
     function syncIframeToCode(doc) {
         const clone = doc.documentElement.cloneNode(true);
         clone.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
-        clone.querySelectorAll('[data-sp-draggable]').forEach(n => {
-            n.removeAttribute('data-sp-draggable');
-            n.removeAttribute('draggable');
-            n.classList.remove('sp-drag-over');
+        clone.querySelectorAll('[data-sp-node]').forEach(n => {
+            n.removeAttribute('data-sp-node');
+            n.classList.remove('sp-selected', 'sp-dragging-ghost');
         });
         clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
 
@@ -776,86 +930,68 @@ ${raw}
     function insertPresetBlock(type) {
         const iframe = document.getElementById('visualCanvasFrame');
         const doc = iframe.contentDocument;
-        if (!doc || !doc.body) {
-            // Initialize minimal blank doc if canvas was empty
-            loadTemplateIntoEditor('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"></head><body></body></html>');
+        if (!doc || !doc.body || !currentCleanHtml) {
+            loadTemplateIntoEditor('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"><style>body{padding:28px;}</style></head><body><form></form></body></html>');
             setTimeout(() => insertPresetBlock(type), 120);
             return;
         }
 
         document.getElementById('emptyCanvasPlaceholder').style.display = 'none';
 
-        if (type === 'field') {
-            const targetForm = doc.querySelector('form');
+        if (type === 'field' || type === 'select') {
+            let targetForm = doc.querySelector('form');
+            if (!targetForm) {
+                targetForm = doc.createElement('form');
+                doc.body.appendChild(targetForm);
+            }
             const wrapper = doc.createElement('div');
             wrapper.className = 'form-group';
-            wrapper.setAttribute('data-field-block', 'true');
-            wrapper.innerHTML = `
-                <label class="font-weight-bold">Company / Organization</label>
-                <input type="text" class="form-control" placeholder="Enter organization name">
-            `;
-            if (targetForm) {
-                const submitBtn = targetForm.querySelector('button[type="submit"], input[type="submit"]');
-                if (submitBtn) {
-                    targetForm.insertBefore(wrapper, submitBtn);
-                } else {
-                    targetForm.appendChild(wrapper);
-                }
+            wrapper.innerHTML = type === 'field'
+                ? `<label class="font-weight-bold">New Text Field</label><input type="text" class="form-control" placeholder="Enter value">`
+                : `<label class="font-weight-bold">Select Option</label><select class="form-control"><option>Option 1</option><option>Option 2</option></select>`;
+
+            const submitBtn = targetForm.querySelector('button[type="submit"], input[type="submit"]');
+            if (submitBtn) {
+                targetForm.insertBefore(wrapper, submitBtn);
             } else {
-                doc.body.appendChild(wrapper);
+                targetForm.appendChild(wrapper);
             }
         } else if (type === 'hero') {
             const sec = doc.createElement('section');
-            sec.className = 'py-5 text-center text-white';
+            sec.className = 'py-5 text-center text-white mb-4 rounded';
             sec.style.background = 'linear-gradient(135deg, #007bff 0%, #0056b3 100%)';
-            sec.setAttribute('data-block-name', 'New Hero Banner');
+            sec.setAttribute('data-block-name', 'Hero Section');
             sec.innerHTML = `
                 <div class="container">
-                    <h2 class="font-weight-bold mb-2">New Section Headline</h2>
-                    <p class="mb-3">Click any text to edit inline or drag the ⋮⋮ handle to reorder.</p>
-                    <a href="#" class="btn btn-light text-primary font-weight-bold px-4">Call to Action</a>
+                    <h2 class="font-weight-bold mb-2">Section Headline</h2>
+                    <p class="mb-3">Click text to edit inline or drag the ⋮⋮ handle to reorder.</p>
+                    <a href="#" class="btn btn-light text-primary font-weight-bold px-4">Get Started</a>
                 </div>
             `;
             doc.body.insertBefore(sec, doc.body.firstChild);
         } else if (type === 'form') {
             const sec = doc.createElement('section');
-            sec.className = 'py-5 bg-white border-top';
-            sec.setAttribute('data-block-name', 'Custom Form Block');
+            sec.className = 'p-4 bg-white border rounded mb-4';
+            sec.setAttribute('data-block-name', 'Contact Form');
             sec.innerHTML = `
-                <div class="container" style="max-width: 580px;">
-                    <h4 class="font-weight-bold mb-3">Contact Us</h4>
-                    <form>
-                        <div class="form-group">
-                            <label class="font-weight-bold">Your Name</label>
-                            <input type="text" class="form-control" placeholder="Jane Doe">
-                        </div>
-                        <div class="form-group">
-                            <label class="font-weight-bold">Message</label>
-                            <textarea class="form-control" rows="3" placeholder="How can we help?"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary font-weight-bold">Send Message</button>
-                    </form>
-                </div>
-            `;
-            doc.body.appendChild(sec);
-        } else if (type === 'cards') {
-            const sec = doc.createElement('section');
-            sec.className = 'py-5';
-            sec.setAttribute('data-block-name', '3-Column Cards');
-            sec.innerHTML = `
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card One</h5><p class="text-muted mb-0">Card description text.</p></div></div>
-                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card Two</h5><p class="text-muted mb-0">Card description text.</p></div></div>
-                        <div class="col-md-4 mb-3"><div class="card p-4 shadow-sm"><h5>Card Three</h5><p class="text-muted mb-0">Card description text.</p></div></div>
+                <h4 class="font-weight-bold mb-3">Contact Form</h4>
+                <form>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Full Name</label>
+                        <input type="text" class="form-control" placeholder="Jane Doe">
                     </div>
-                </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Email Address</label>
+                        <input type="email" class="form-control" placeholder="jane@company.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary font-weight-bold">Submit</button>
+                </form>
             `;
             doc.body.appendChild(sec);
         }
 
         syncIframeToCode(doc);
-        instrumentIframeEditor(doc);
+        instrument2DCanvas(doc);
     }
 
     function copyCleanHtml() {
