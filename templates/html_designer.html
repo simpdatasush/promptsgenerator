@@ -1,21 +1,3 @@
-That happens for two reasons when raw HTML/form code is pasted:
-
-1. **Strict Selector Matching:** Pasted forms often don't use Bootstrap's `.form-group` class—they use plain `<div>`, `<p>`, `<fieldset>`, `<tr>`, or bare `<label>` + `<input>` siblings inside `<form>`. When none of those match `.form-group`, the entire `<form>` gets treated as one single block, and the outer `draggable="true"` on `<form>` swallows drag events on inner fields.
-2. **Iframe `onload` + Text Editing:** Relying on `iframe.onload` after `srcdoc` can miss fast synchronous renders, and `Edit Text` defaulted to `OFF` so clicking fields didn't edit labels/headings immediately.
-
-### How This Updated Version Fixes It
-
-* **Auto-Detects Any Form Structure As-Is:** Without changing your visual layout or CSS, it detects direct children inside `<form>` (whether `<div>`, `<p>`, `<fieldset>`, `<tr>`, or Bootstrap `.form-group`) and makes **each individual field row independently draggable, movable (`↑`/`↓`), and deletable (`✕`)** while keeping the outer `<form>` non-draggable when fields exist inside it (so dragging a field never drags the whole form by mistake).
-* **Click-to-Edit Text Always Ready + Safe Drag Handle:** You can click any heading, label, paragraph, or button directly on the canvas to edit text immediately, while dragging from the `⋮⋮` toolbar handle cleanly reorders blocks without triggering text selection.
-* **Immediate Instrumentation (`srcdoc` + fallback timer):** Guarantees every pasted snippet or full HTML page becomes interactive right away.
-
----
-
-### Updated `templates/html_designer.html`
-
-Replace `templates/html_designer.html` with this complete code:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -914,5 +896,3 @@ ${raw}
 </script>
 </body>
 </html>
-
-```
