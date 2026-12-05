@@ -1,17 +1,3 @@
-Two things in the previous code caused the default template to bleed into or appear alongside your pasted HTML:
-
-1. **`DOMContentLoaded` loads `INITIAL_TEMPLATE` automatically**, and if you paste code while the initial `iframe` is still finishing `onload`, or if your pasted snippet contains Jinja/Flask tags (`{{ ... }}` / `{% ... %}`) or partial fragments, the browser either displays stale `srcdoc` content or merges elements.
-2. **Hardcoded `INITIAL_TEMPLATE` on startup:** Starting with a blank canvas (with a one-click **"Load Sample Template"** button if you ever want a demo) guarantees that nothing default ever appears unless you explicitly load it.
-
-### Fix in `templates/html_designer.html`
-
-1. **Clean Blank Canvas on Startup:** Removes automatic loading of `INITIAL_TEMPLATE` on `DOMContentLoaded` so the canvas starts completely empty—only your pasted code or AI-generated template ever renders.
-2. **Hard Reset Before `srcdoc` Assignment:** Clears `iframe.removeAttribute('srcdoc')` before setting the new `srcdoc` and strips any leftover editor tags so old elements never mix with newly pasted HTML.
-3. **Handles Full HTML Pages, Partial Snippets, and Jinja Templates Cleanly:** Renders exact HTML as-is without injecting extra default forms or hero banners.
-
-Replace `templates/html_designer.html` with this clean version:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -898,5 +884,3 @@ ${raw}
 </script>
 </body>
 </html>
-
-```
