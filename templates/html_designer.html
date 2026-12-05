@@ -1,3 +1,21 @@
+That happens for two reasons when raw HTML/form code is pasted:
+
+1. **Strict Selector Matching:** Pasted forms often don't use Bootstrap's `.form-group` class—they use plain `<div>`, `<p>`, `<fieldset>`, `<tr>`, or bare `<label>` + `<input>` siblings inside `<form>`. When none of those match `.form-group`, the entire `<form>` gets treated as one single block, and the outer `draggable="true"` on `<form>` swallows drag events on inner fields.
+2. **Iframe `onload` + Text Editing:** Relying on `iframe.onload` after `srcdoc` can miss fast synchronous renders, and `Edit Text` defaulted to `OFF` so clicking fields didn't edit labels/headings immediately.
+
+### How This Updated Version Fixes It
+
+* **Auto-Detects Any Form Structure As-Is:** Without changing your visual layout or CSS, it detects direct children inside `<form>` (whether `<div>`, `<p>`, `<fieldset>`, `<tr>`, or Bootstrap `.form-group`) and makes **each individual field row independently draggable, movable (`↑`/`↓`), and deletable (`✕`)** while keeping the outer `<form>` non-draggable when fields exist inside it (so dragging a field never drags the whole form by mistake).
+* **Click-to-Edit Text Always Ready + Safe Drag Handle:** You can click any heading, label, paragraph, or button directly on the canvas to edit text immediately, while dragging from the `⋮⋮` toolbar handle cleanly reorders blocks without triggering text selection.
+* **Immediate Instrumentation (`srcdoc` + fallback timer):** Guarantees every pasted snippet or full HTML page becomes interactive right away.
+
+---
+
+### Updated `templates/html_designer.html`
+
+Replace `templates/html_designer.html` with this complete code:
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,7 +53,6 @@
             flex-direction: column;
         }
 
-        /* Consistent SuperPrompter Top Navbar */
         .top-navbar {
             background-color: #ffffff;
             border-bottom: 1px solid #e2e8f0;
@@ -62,7 +79,6 @@
             letter-spacing: -0.4px;
         }
 
-        /* 3-Column Studio Layout */
         .studio-grid {
             display: grid;
             grid-template-columns: 330px minmax(0, 1fr) 390px;
@@ -125,7 +141,6 @@
             margin-bottom: 6px;
         }
 
-        /* Canvas Container */
         .canvas-pane {
             background: #cbd5e1;
             display: flex;
@@ -157,7 +172,6 @@
             transition: width 0.2s ease;
         }
 
-        /* Code Editor Textarea */
         #codeOutputArea {
             flex: 1 1 auto;
             width: 100%;
@@ -197,7 +211,6 @@
             border-color: #007bff;
         }
 
-        /* Expanded Canvas Mode */
         .studio-grid.canvas-expanded {
             grid-template-columns: 0px minmax(0, 1fr) 0px;
         }
@@ -240,16 +253,16 @@
             <span><i class="fa-solid fa-sliders text-primary mr-1"></i> 1. Input &amp; Studio Controls</span>
         </div>
         <div class="pane-body">
-            <!-- STEP 1: Direct Code Paste & Instant Preview As-Is -->
+            <!-- STEP 1: Direct Code Paste & Instant Visual Editor Load -->
             <div class="step-card">
                 <span class="step-badge">Step 1 · Load Code As-Is</span>
                 <label class="small font-weight-bold text-dark d-block mb-1">Paste HTML or Form Code</label>
                 <textarea id="seedCodeInput" class="form-control form-control-sm mb-2" rows="4"
                     style="font-family: 'Fira Code', monospace; font-size: 0.74rem;"
-                    placeholder="Paste any HTML page or <form> snippet here—it renders immediately on the canvas without AI changes..."
+                    placeholder="Paste any HTML page or <form> snippet here—renders as-is with every field editable & draggable..."
                     oninput="handleDirectCodePaste()"></textarea>
                 <button type="button" onclick="loadSeedCodeDirect()" class="btn btn-outline-primary btn-sm btn-block font-weight-bold">
-                    <i class="fa-solid fa-eye mr-1"></i> Render Pasted Code As-Is
+                    <i class="fa-solid fa-eye mr-1"></i> Render &amp; Edit Pasted Code As-Is
                 </button>
             </div>
 
@@ -278,18 +291,18 @@
 
             <!-- Quick Block Inserter -->
             <div class="small font-weight-bold text-uppercase text-muted mb-2 mt-2">
-                <i class="fa-solid fa-plus-circle text-primary mr-1"></i> Drag / Insert New Blocks
+                <i class="fa-solid fa-plus-circle text-primary mr-1"></i> Insert New Blocks / Fields
             </div>
+            <button type="button" class="block-chip" onclick="insertPresetBlock('field')">
+                <span><i class="fa-solid fa-i-cursor mr-2"></i>New Form Input Field</span>
+                <i class="fa-solid fa-plus"></i>
+            </button>
             <button type="button" class="block-chip" onclick="insertPresetBlock('hero')">
                 <span><i class="fa-solid fa-heading mr-2"></i>Hero Banner Section</span>
                 <i class="fa-solid fa-plus"></i>
             </button>
             <button type="button" class="block-chip" onclick="insertPresetBlock('form')">
                 <span><i class="fa-solid fa-wpforms mr-2"></i>Contact / Lead Form</span>
-                <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button" class="block-chip" onclick="insertPresetBlock('field')">
-                <span><i class="fa-solid fa-i-cursor mr-2"></i>New Form Input Field</span>
                 <i class="fa-solid fa-plus"></i>
             </button>
             <button type="button" class="block-chip" onclick="insertPresetBlock('cards')">
@@ -302,25 +315,20 @@
     <!-- PANE 2: Interactive Drag-and-Drop Visual Canvas -->
     <div class="canvas-pane">
         <div class="pane-header">
-            <span><i class="fa-solid fa-up-down-left-right text-primary mr-1"></i> 2. Visual Canvas</span>
-            <div class="d-flex align-items-center">
-                <button type="button" id="btnToggleTextEdit" class="btn btn-outline-dark py-0 px-2 mr-2" style="font-size: 0.72rem;" onclick="toggleInlineTextEdit()" title="Toggle click-to-edit text mode">
-                    <i class="fa-solid fa-pen-to-square"></i> Edit Text: OFF
+            <span><i class="fa-solid fa-up-down-left-right text-primary mr-1"></i> 2. Visual Canvas (Click Text to Edit · Drag ⋮⋮ Handle to Move)</span>
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('100%')" title="Desktop View">
+                    <i class="fa-solid fa-desktop"></i>
                 </button>
-                <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('100%')" title="Desktop View">
-                        <i class="fa-solid fa-desktop"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('768px')" title="Tablet View">
-                        <i class="fa-solid fa-tablet-screen-button"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('390px')" title="Mobile View">
-                        <i class="fa-solid fa-mobile-screen"></i>
-                    </button>
-                    <button type="button" id="btnExpandCanvas" class="btn btn-outline-primary py-0 px-2" style="font-size: 0.72rem;" onclick="toggleExpandCanvas()" title="Expand / Restore Canvas">
-                        <i class="fa-solid fa-expand"></i> Expand
-                    </button>
-                </div>
+                <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('768px')" title="Tablet View">
+                    <i class="fa-solid fa-tablet-screen-button"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" onclick="setCanvasWidth('390px')" title="Mobile View">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                </button>
+                <button type="button" id="btnExpandCanvas" class="btn btn-outline-primary py-0 px-2" style="font-size: 0.72rem;" onclick="toggleExpandCanvas()" title="Expand / Restore Canvas">
+                    <i class="fa-solid fa-expand"></i> Expand
+                </button>
             </div>
         </div>
         <div class="canvas-stage">
@@ -356,15 +364,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; background: #f8fbff; }
-        .hero-box { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: #fff; padding: 64px 24px; }
-        .card-clean { border: 1.5px solid #bfdbfe; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,123,255,0.06); }
+        .hero-box { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: #fff; padding: 56px 24px; }
     </style>
 </head>
 <body>
     <section class="hero-box text-center" data-block-name="Hero Section">
         <div class="container">
             <h1 class="font-weight-bold mb-3">Build &amp; Customize Your Workflow</h1>
-            <p class="lead mb-4">Paste your HTML/form code on the left to preview it directly, or drag any block below to auto-update your code.</p>
+            <p class="lead mb-4">Paste your HTML/form code on the left to preview it directly, or drag any field/block below.</p>
             <a href="#leadForm" class="btn btn-light text-primary font-weight-bold px-4 py-2">Get Started</a>
         </div>
     </section>
@@ -373,15 +380,15 @@
         <div class="container" style="max-width: 620px;">
             <h3 class="font-weight-bold text-center mb-4">Request Early Access</h3>
             <form id="leadForm">
-                <div class="form-group" data-field-block="true">
+                <div class="form-group">
                     <label class="font-weight-bold">Full Name</label>
                     <input type="text" class="form-control" placeholder="Enter your full name">
                 </div>
-                <div class="form-group" data-field-block="true">
+                <div class="form-group">
                     <label class="font-weight-bold">Work Email</label>
                     <input type="email" class="form-control" placeholder="name@company.com">
                 </div>
-                <div class="form-group" data-field-block="true">
+                <div class="form-group">
                     <label class="font-weight-bold">Use Case</label>
                     <select class="form-control">
                         <option>Enterprise AI Automation</option>
@@ -397,7 +404,6 @@
 </html>`;
 
     let currentCleanHtml = INITIAL_TEMPLATE;
-    let inlineTextEditEnabled = false;
     let draggedElement = null;
     let pasteDebounceTimer = null;
 
@@ -405,7 +411,7 @@
         loadTemplateIntoEditor(INITIAL_TEMPLATE);
     });
 
-    // STEP 1: Auto-render pasted HTML/form code immediately as-is without calling AI
+    // STEP 1: Render pasted code directly as-is without calling AI
     function handleDirectCodePaste() {
         clearTimeout(pasteDebounceTimer);
         pasteDebounceTimer = setTimeout(() => {
@@ -413,7 +419,7 @@
             if (raw) {
                 loadSeedCodeDirect();
             }
-        }, 350);
+        }, 300);
     }
 
     function loadSeedCodeDirect() {
@@ -426,7 +432,7 @@
         }
         errBox.style.display = 'none';
 
-        // If user pasted a partial snippet (like <form>...</form> or <div>...), wrap it in a clean Bootstrap 4.5 HTML document as-is
+        // If user pasted a partial snippet (e.g., <form>...</form> or <div>...), wrap it in a clean document shell as-is
         let normalizedHtml = raw;
         if (!/<html[\s>]/i.test(raw) && !/<!doctype\s+html>/i.test(raw)) {
             normalizedHtml = `<!DOCTYPE html>
@@ -436,9 +442,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Custom Form Preview</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 32px 20px; background: #f8fbff; color: #0f172a; }
+        body { padding: 24px; }
     </style>
 </head>
 <body>
@@ -451,7 +456,7 @@ ${raw}
         flashSyncStatus('Loaded Pasted Code As-Is');
     }
 
-    // STEP 2: AI Modification or Generation (operates on current canvas code + prompt)
+    // STEP 2: AI Modification or Generation
     async function generateOrModifyWithAI() {
         const prompt = document.getElementById('aiPromptInput').value.trim();
         const pastedSeed = document.getElementById('seedCodeInput').value.trim();
@@ -461,7 +466,6 @@ ${raw}
         const btn = document.getElementById('btnGenerateHtml');
         const errBox = document.getElementById('designerError');
 
-        // Use the live code currently on canvas (or pasted seed) as context so AI modifies what you see
         const seed_code = liveCode || pastedSeed;
 
         if (!prompt && !seed_code) {
@@ -479,7 +483,7 @@ ${raw}
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    prompt: prompt || 'Refactor and enhance the layout structure cleanly while keeping all existing form fields.',
+                    prompt: prompt || 'Refactor and enhance the layout cleanly while keeping all existing form fields.',
                     seed_code,
                     theme_style
                 })
@@ -517,34 +521,6 @@ ${raw}
             : '<i class="fa-solid fa-expand"></i> Expand';
     }
 
-    function toggleInlineTextEdit() {
-        inlineTextEditEnabled = !inlineTextEditEnabled;
-        const btn = document.getElementById('btnToggleTextEdit');
-        btn.className = inlineTextEditEnabled
-            ? 'btn btn-primary py-0 px-2 mr-2'
-            : 'btn btn-outline-dark py-0 px-2 mr-2';
-        btn.innerHTML = inlineTextEditEnabled
-            ? '<i class="fa-solid fa-pen-to-square"></i> Edit Text: ON'
-            : '<i class="fa-solid fa-pen-to-square"></i> Edit Text: OFF';
-
-        const iframe = document.getElementById('visualCanvasFrame');
-        const doc = iframe.contentDocument;
-        if (doc) {
-            applyTextEditMode(doc, inlineTextEditEnabled);
-        }
-    }
-
-    function applyTextEditMode(doc, enabled) {
-        doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, a, button').forEach(el => {
-            if (el.closest('[data-sp-editor-ui]')) return;
-            if (enabled) {
-                el.setAttribute('contenteditable', 'true');
-            } else {
-                el.removeAttribute('contenteditable');
-            }
-        });
-    }
-
     function loadTemplateIntoEditor(rawHtml) {
         currentCleanHtml = rawHtml.trim();
         document.getElementById('codeOutputArea').value = currentCleanHtml;
@@ -560,18 +536,26 @@ ${raw}
 
     function renderInteractiveIframe(htmlString) {
         const iframe = document.getElementById('visualCanvasFrame');
-        iframe.onload = () => {
+        let instrumented = false;
+
+        const runSetup = () => {
+            if (instrumented) return;
             const doc = iframe.contentDocument;
-            if (doc) {
+            if (doc && doc.body) {
+                instrumented = true;
                 instrumentIframeEditor(doc);
             }
         };
+
+        iframe.onload = runSetup;
         iframe.srcdoc = htmlString;
+        setTimeout(runSetup, 120);
     }
 
     function instrumentIframeEditor(doc) {
         if (!doc || !doc.body) return;
 
+        // Clean any old instrumentation
         doc.querySelectorAll('[data-sp-editor-ui]').forEach(n => n.remove());
 
         const editorStyle = doc.createElement('style');
@@ -591,20 +575,20 @@ ${raw}
             }
             .sp-block-toolbar {
                 position: absolute;
-                top: 4px;
-                right: 6px;
+                top: 2px;
+                right: 4px;
                 z-index: 2147483647;
                 background: #007bff;
                 color: #ffffff;
                 font-family: -apple-system, BlinkMacSystemFont, sans-serif;
                 font-size: 11px;
                 font-weight: 700;
-                padding: 3px 8px;
-                border-radius: 6px;
+                padding: 2px 7px;
+                border-radius: 5px;
                 display: none;
                 align-items: center;
-                gap: 6px;
-                box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+                gap: 5px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.28);
                 cursor: grab;
                 user-select: none;
             }
@@ -616,17 +600,22 @@ ${raw}
                 border: none;
                 color: #fff;
                 border-radius: 3px;
-                padding: 1px 6px;
+                padding: 1px 5px;
                 cursor: pointer;
                 font-size: 11px;
-                line-height: 1.4;
+                line-height: 1.3;
             }
             .sp-tool-btn:hover {
-                background: rgba(255,255,255,0.42);
+                background: rgba(255,255,255,0.45);
+            }
+            [contenteditable="true"]:focus {
+                outline: 2px solid #38bdf8 !important;
+                border-radius: 3px;
             }
         `;
         doc.head.appendChild(editorStyle);
 
+        // Prevent form submissions or link navigation inside preview
         doc.querySelectorAll('form').forEach(f => {
             f.addEventListener('submit', e => e.preventDefault());
         });
@@ -634,34 +623,69 @@ ${raw}
             a.addEventListener('click', e => e.preventDefault());
         });
 
-        // Detect top-level sections/forms AND individual form field wrappers (including raw pasted forms)
-        const topBlocks = Array.from(doc.body.children).filter(
-            el => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && !el.hasAttribute('data-sp-editor-ui')
-        );
-        const formGroups = Array.from(
-            doc.querySelectorAll('.form-group, .mb-3, .form-row, [data-field-block="true"]')
-        ).filter(el => el.closest('form') !== null);
+        // 1. Discover individual form field rows inside ANY <form> (handles Bootstrap .form-group, plain <div>, <p>, <fieldset>, <tr>)
+        const formFieldItems = [];
+        doc.querySelectorAll('form').forEach(form => {
+            const directChildren = Array.from(form.children).filter(
+                el => !['SCRIPT', 'STYLE', 'INPUT'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'hidden')
+            );
 
-        const allTargets = [...new Set([...topBlocks, ...formGroups])];
+            directChildren.forEach(child => {
+                // Skip container wrappers that only wrap a list of fields (e.g., a single outer <div> wrapping all form-groups)
+                if (
+                    directChildren.length === 1 &&
+                    ['DIV', 'FIELDSET'].includes(child.tagName) &&
+                    child.children.length > 1
+                ) {
+                    Array.from(child.children).forEach(sub => {
+                        if (!['SCRIPT', 'STYLE'].includes(sub.tagName)) {
+                            formFieldItems.push(sub);
+                        }
+                    });
+                } else {
+                    formFieldItems.push(child);
+                }
+            });
+        });
+
+        // 2. Discover top-level page blocks (only make a top block draggable if it isn't a lone <form> wrapper, so inner fields drag cleanly)
+        const topBlocks = Array.from(doc.body.children).filter(el => {
+            if (['SCRIPT', 'STYLE'].includes(el.tagName) || el.hasAttribute('data-sp-editor-ui')) return false;
+            if (el.tagName === 'FORM' && formFieldItems.length > 0) return false;
+            return true;
+        });
+
+        const allTargets = [...new Set([...topBlocks, ...formFieldItems])];
 
         allTargets.forEach((el, idx) => {
             el.setAttribute('data-sp-draggable', 'true');
-            el.setAttribute('draggable', 'true');
+            // Only enable native draggable when user grabs the toolbar handle so clicking inputs/text works smoothly
+            el.setAttribute('draggable', 'false');
 
-            const isField = el.closest('form') !== null && el.tagName !== 'FORM';
-            const labelEl = isField ? el.querySelector('label') : null;
+            const isField = el.closest('form') !== null;
+            const labelEl = isField ? el.querySelector('label, legend') : el.querySelector('h1, h2, h3, h4');
+            const fallbackName = isField ? `Field #${idx + 1}` : `${el.tagName.toLowerCase()} #${idx + 1}`;
             const label = el.getAttribute('data-block-name') ||
-                          (labelEl ? labelEl.innerText.trim().slice(0, 22) : (isField ? 'Form Field' : `${el.tagName.toLowerCase()} #${idx + 1}`));
+                          (labelEl ? labelEl.innerText.trim().slice(0, 22) : fallbackName);
 
             const toolbar = doc.createElement('div');
             toolbar.className = 'sp-block-toolbar';
             toolbar.setAttribute('data-sp-editor-ui', 'true');
+            toolbar.setAttribute('contenteditable', 'false');
             toolbar.innerHTML = `
-                <span>⋮⋮ ${label}</span>
+                <span class="sp-drag-grip" title="Drag to reorder">⋮⋮ ${label}</span>
                 <button type="button" class="sp-tool-btn" data-act="up" title="Move Up">↑</button>
                 <button type="button" class="sp-tool-btn" data-act="down" title="Move Down">↓</button>
-                <button type="button" class="sp-tool-btn" data-act="del" title="Delete Block">✕</button>
+                <button type="button" class="sp-tool-btn" data-act="del" title="Delete">✕</button>
             `;
+
+            // Arm draggable ONLY when gripping the toolbar handle so text editing & form inputs never conflict
+            toolbar.addEventListener('mousedown', () => {
+                el.setAttribute('draggable', 'true');
+            });
+            toolbar.addEventListener('mouseup', () => {
+                el.setAttribute('draggable', 'false');
+            });
 
             toolbar.querySelector('[data-act="up"]').addEventListener('click', (e) => {
                 e.preventDefault();
@@ -693,14 +717,15 @@ ${raw}
             el.insertBefore(toolbar, el.firstChild);
 
             el.addEventListener('dragstart', (e) => {
-                if (inlineTextEditEnabled) {
-                    e.preventDefault();
-                    return;
-                }
                 e.stopPropagation();
                 draggedElement = el;
                 e.dataTransfer.effectAllowed = 'move';
                 e.dataTransfer.setData('text/plain', label);
+            });
+
+            el.addEventListener('dragend', () => {
+                el.setAttribute('draggable', 'false');
+                doc.querySelectorAll('.sp-drag-over').forEach(n => n.classList.remove('sp-drag-over'));
             });
 
             el.addEventListener('dragover', (e) => {
@@ -734,11 +759,22 @@ ${raw}
             });
         });
 
-        doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, a, button').forEach(txtEl => {
-            if (txtEl.closest('[data-sp-editor-ui]')) return;
+        // 3. Enable direct click-to-edit on any text element (headings, labels, paragraphs, buttons, legends)
+        doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, label, legend, a, button, span').forEach(txtEl => {
+            if (txtEl.closest('[data-sp-editor-ui]') || txtEl.querySelector('input, select, textarea')) return;
+            txtEl.setAttribute('contenteditable', 'true');
             txtEl.addEventListener('input', () => syncIframeToCode(doc));
         });
-        applyTextEditMode(doc, inlineTextEditEnabled);
+
+        // 4. Also sync placeholder or default value edits on inputs/selects/textareas
+        doc.querySelectorAll('input, textarea, select').forEach(inp => {
+            inp.addEventListener('change', () => {
+                if (inp.tagName === 'INPUT' || inp.tagName === 'TEXTAREA') {
+                    inp.setAttribute('value', inp.value);
+                }
+                syncIframeToCode(doc);
+            });
+        });
     }
 
     function findSiblingDraggable(el, direction) {
@@ -789,7 +825,7 @@ ${raw}
                 <input type="text" class="form-control" placeholder="Enter organization name">
             `;
             if (targetForm) {
-                const submitBtn = targetForm.querySelector('button[type="submit"]');
+                const submitBtn = targetForm.querySelector('button[type="submit"], input[type="submit"]');
                 if (submitBtn) {
                     targetForm.insertBefore(wrapper, submitBtn);
                 } else {
@@ -806,7 +842,7 @@ ${raw}
             sec.innerHTML = `
                 <div class="container">
                     <h2 class="font-weight-bold mb-2">New Section Headline</h2>
-                    <p class="mb-3">Toggle Edit Text to modify copy or drag this section anywhere.</p>
+                    <p class="mb-3">Click any text to edit inline or drag the ⋮⋮ handle to reorder.</p>
                     <a href="#" class="btn btn-light text-primary font-weight-bold px-4">Call to Action</a>
                 </div>
             `;
@@ -819,11 +855,11 @@ ${raw}
                 <div class="container" style="max-width: 580px;">
                     <h4 class="font-weight-bold mb-3">Contact Us</h4>
                     <form>
-                        <div class="form-group" data-field-block="true">
+                        <div class="form-group">
                             <label class="font-weight-bold">Your Name</label>
                             <input type="text" class="form-control" placeholder="Jane Doe">
                         </div>
-                        <div class="form-group" data-field-block="true">
+                        <div class="form-group">
                             <label class="font-weight-bold">Message</label>
                             <textarea class="form-control" rows="3" placeholder="How can we help?"></textarea>
                         </div>
@@ -878,3 +914,5 @@ ${raw}
 </script>
 </body>
 </html>
+
+```
