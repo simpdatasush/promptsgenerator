@@ -960,26 +960,41 @@ def log_app_event(user_id, message, category="info"):
 @login_required
 def get_app_logs():
     """
-    Retrieves all persistent logs for the current user from the News table.
-    Parses the [APP_LOG][category][timestamp] format.
+    Retrieves only recent active-session logs for the current user from the News table.
     """
-    # Fetch all entries for this user tagged as app logs
-    log_entries = News.query.filter(
-        News.user_id == current_user.id,
-        News.description.like('[APP_LOG]%')
-    ).order_by(News.id.asc()).all()
+    # Track when this browser session started so stale logs from older sessions don't flood the UI
+    session_start_id = session.get('app_log_min_id')
+    if session_start_id is None:
+        latest_entry = (
+            News.query.filter(
+                News.user_id == current_user.id,
+                News.description.like('[APP_LOG]%')
+            )
+            .order_by(News.id.desc())
+            .first()
+        )
+        session_start_id = latest_entry.id if latest_entry else 0
+        session['app_log_min_id'] = session_start_id
+
+    log_entries = (
+        News.query.filter(
+            News.user_id == current_user.id,
+            News.description.like('[APP_LOG]%'),
+            News.id > session_start_id
+        )
+        .order_by(News.id.asc())
+        .limit(10)
+        .all()
+    )
 
     parsed_logs = []
     for entry in log_entries:
         try:
-            # Format is: [APP_LOG][category][timestamp] message
-            # We split by ']' to isolate the parts
             parts = entry.description.split(']', 3)
             if len(parts) >= 4:
                 category = parts[1].replace('[', '')
                 timestamp = parts[2].replace('[', '')
                 message = parts[3].strip()
-                
                 parsed_logs.append({
                     'category': category,
                     'timestamp': timestamp,
