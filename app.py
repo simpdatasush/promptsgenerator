@@ -6376,6 +6376,58 @@ def api_html_designer_generate():
             "error": f"Failed to generate HTML template: {str(e)}",
         }), 500
 
+## execute_polished_prompt
+
+@app.route("/api/execute_polished_prompt", methods=["POST"])
+@login_required
+def api_execute_polished_prompt():
+    """Executes the generated Polished Prompt via Gemini API and returns the response for the gutter panel."""
+    data = request.get_json() or {}
+    polished_prompt = (data.get("prompt") or "").strip()
+
+    if not polished_prompt:
+        return jsonify({
+            "status": "error",
+            "error": "No polished prompt available. Generate a prompt first."
+        }), 400
+
+    try:
+        exec_client = gemma_genai.Client(
+            api_key=os.getenv("GEMINI_API_KEY") or getattr(gemma_client, "api_key", None),
+            http_options=gemma_types.HttpOptions(api_version="v1beta"),
+        )
+
+        response = exec_client.models.generate_content(
+            model="gemini-2.5-flash-lite",
+            config=gemma_types.GenerateContentConfig(
+                temperature=0.7,
+            ),
+            contents=[polished_prompt],
+        )
+
+        raw_reply = (response.text or "").strip()
+        clean_reply = process_speech_response(raw_reply) if "process_speech_response" in globals() else raw_reply
+
+        return jsonify({
+            "status": "success",
+            "response": clean_reply,
+        })
+
+    except (APIError, ServerError) as api_err:
+        err_detail = getattr(api_err, "message", None) or str(api_err)
+        err_code = getattr(api_err, "code", "API_ERROR")
+        app.logger.error(f"Polished Prompt Execution API Error [{err_code}]: {err_detail}")
+        return jsonify({
+            "status": "error",
+            "error": f"SuperPrompter API Error ({err_code}): {err_detail}",
+        }), 502
+    except Exception as e:
+        app.logger.exception(f"Polished Prompt Execution Error: {e}")
+        return jsonify({
+            "status": "error",
+            "error": f"Failed to generate response: {str(e)}",
+        }), 500
+
 
 # --- NEW: Change Password Route ---
 @app.route('/change_password', methods=['GET', 'POST'])
