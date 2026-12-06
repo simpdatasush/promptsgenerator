@@ -685,7 +685,7 @@
         <button class="submit-community-btn btn btn-sm btn-success" onclick="submitToCommunity('polished_output')">
             <i class="fas fa-share-square"></i> Send to Marketplace
         </button>
-<button type="button" id="run_polished_gutter_btn" class="btn btn-sm btn-info font-weight-bold" onclick="executePolishedPromptInGutter()" title="Run Polished Prompt with Gemini">
+<button type="button" id="run_polished_gutter_btn" class="btn btn-sm btn-info font-weight-bold" onclick="executePolishedPromptInGutter()" title="Run Polished Prompt for Response">
             <i class="fas fa-arrow-up"></i>
         </button>
     </div>
@@ -915,41 +915,48 @@
            return message;
        }
 
-      async function syncLogsFromDB() {
+async function syncLogsFromDB() {
     const logBox = document.getElementById('app_output');
     if (!logBox) return;
 
     try {
         const response = await fetch('/get_app_logs');
-        if (!response.ok) throw new Error("Could not retrieve logs");
-        
+        if (!response.ok) return;
+
         const logs = await response.json();
-        
-        // Clear the box for a clean refresh
-        logBox.innerHTML = ''; 
+        if (!Array.isArray(logs) || logs.length === 0) return;
 
-        if (logs.length === 0) {
-            // Default message if no history exists yet
-            logBox.innerHTML = '<div class="log-entry info">System ready. No recent activity found.</div>';
-        } else {
-            // Build the log entries systematically
-            logs.forEach(log => {
-                const logEntry = document.createElement('div');
-                // Use the category from the DB for styling (e.g., log-entry success)
-                logEntry.className = `log-entry ${log.category}`;
-                logEntry.innerHTML = `<strong>[${log.timestamp}]</strong> ${log.message}`;
-                logBox.appendChild(logEntry);
-            });
-        }
+        logBox.innerHTML = '';
+        logs.forEach(log => {
+            const logEntry = document.createElement('div');
+            const safeCategory = ['success', 'warning', 'danger', 'info'].includes(log.category)
+                ? log.category
+                : 'info';
+            logEntry.className = `log-entry ${safeCategory}`;
 
-        // Auto-scroll to the bottom of the log window
+            const timeEl = document.createElement('strong');
+            timeEl.textContent = `[${log.timestamp}] `;
+
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = log.message;
+
+            logEntry.appendChild(timeEl);
+            logEntry.appendChild(msgSpan);
+            logBox.appendChild(logEntry);
+        });
+
         logBox.scrollTop = logBox.scrollHeight;
-
     } catch (error) {
         console.error("Error syncing logs:", error);
-        logBox.innerHTML = '<div class="log-entry danger">Error syncing system logs.</div>';
     }
 }
+
+// --- Clean Initialization on Page Load (No Idle DB Polling) ---
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof fetchAndDisplaySavedPrompts === "function") fetchAndDisplaySavedPrompts();
+    if (typeof fetchAndDisplayRawPrompts === "function") fetchAndDisplayRawPrompts();
+    if (typeof updateAllButtonStates === "function") updateAllButtonStates();
+});
 
        // Function to fetch and display saved prompts
        async function fetchAndDisplaySavedPrompts() {
@@ -1686,7 +1693,7 @@ async function submitToCommunity(elementId) {
 <!-- NEW: Side Gutter Gemini Response Form / Panel -->
     <div id="gutter_response_panel" class="gutter-response-panel">
         <div class="gutter-response-header">
-            <span><i class="fas fa-robot mr-1"></i> Response </span>
+            <span><i class="fas fa-robot mr-1"></i> Gemini Response</span>
             <div>
                 <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2 mr-1" onclick="copyGutterResponse()" title="Copy Response">
                     <i class="fas fa-copy"></i>
@@ -1699,7 +1706,7 @@ async function submitToCommunity(elementId) {
         <div class="gutter-response-body">
             <div id="gutter_response_loader" class="text-center py-4" style="display: none;">
                 <i class="fas fa-spinner fa-spin fa-lg text-primary mb-2"></i>
-                <div class="text-muted small font-weight-bold">Generating Gemini response...</div>
+                <div class="text-muted small font-weight-bold">Generating response...</div>
             </div>
             <div id="gutter_response_text"></div>
         </div>
@@ -1763,7 +1770,7 @@ async function submitToCommunity(elementId) {
                     const ts = new Date().toLocaleTimeString([], { hour12: false });
                     const entry = document.createElement('div');
                     entry.className = 'log-entry success';
-                    entry.innerHTML = `<strong>[${ts}]</strong> Copied Gemini response to clipboard.`;
+                    entry.innerHTML = `<strong>[${ts}]</strong> Copied response to clipboard.`;
                     logBox.appendChild(entry);
                     logBox.scrollTop = logBox.scrollHeight;
                 }
