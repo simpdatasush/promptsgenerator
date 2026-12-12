@@ -6413,7 +6413,7 @@ def api_execute_polished_prompt():
         )
 
         response = exec_client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+            model="gemini-2.5-flash",
             config=gemma_types.GenerateContentConfig(
                 temperature=0.7,
             ),
