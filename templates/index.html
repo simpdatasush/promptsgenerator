@@ -595,7 +595,7 @@
        }
 
        /* Mobile & Android Chrome Responsive Dock */
-       @media (max-width: 1480px) {
+@media (max-width: 1480px) {
            .page-gutter-layout {
                display: block;
                padding: 0 12px;
@@ -607,12 +607,13 @@
                position: static;
                width: 100%;
                max-width: 100%;
-               margin: 0 auto 24px auto;
+               margin: 0;
            }
            .gutter-response-panel {
                width: 100%;
-               max-width: calc(100vw - 24px);
-               max-height: 70dvh;
+               max-width: 100%;
+               max-height: 65dvh;
+               margin-bottom: 10px;
            }
        }
    </style>
@@ -765,7 +766,9 @@
             <!-- Removed: Suggested Additions -->
         </div>
 
-        <div class="llm-buttons-section">
+       <!-- NEW: Mobile/Tablet inline anchor right below Polished Prompt -->
+       <div id="mobile_gutter_anchor" class="mt-3"></div> 
+       <div class="llm-buttons-section">
             <h3>Open Prompt in LLM</h3>
             <div class="llm-link-group">
                 <button id="chatgpt_llm_btn" onclick="openLLM('chatgpt')" disabled>ChatGPT</button>
@@ -1730,7 +1733,7 @@ async function submitToCommunity(elementId) {
 <aside class="right-gutter-slot">
             <div id="gutter_response_panel" class="gutter-response-panel">
                 <div class="gutter-response-header">
-                    <span class="text-truncate"><i class="fas fa-robot mr-1"></i> Gemini Response</span>
+                    <span class="text-truncate"><i class="fas fa-robot mr-1"></i> AI Response</span>
                     <div class="d-flex align-items-center flex-shrink-0" style="gap: 4px;">
                         <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(-0.1)" title="Zoom Out (or Pinch In)">
                             A-
@@ -1749,14 +1752,34 @@ async function submitToCommunity(elementId) {
                 <div id="gutter_response_body" class="gutter-response-body">
                     <div id="gutter_response_loader" class="text-center py-4" style="display: none;">
                         <i class="fas fa-spinner fa-spin fa-lg text-primary mb-2"></i>
-                        <div class="text-muted small font-weight-bold">Generating Gemini response...</div>
+                        <div class="text-muted small font-weight-bold">Generating AI response...</div>
                     </div>
                     <div id="gutter_response_text"></div>
                 </div>
             </div>
         </aside>
 
-<script>
+   <script>
+        function syncGutterPanelPlacement() {
+            const panel = document.getElementById('gutter_response_panel');
+            const desktopSlot = document.querySelector('.right-gutter-slot');
+            const mobileAnchor = document.getElementById('mobile_gutter_anchor');
+            if (!panel || !desktopSlot || !mobileAnchor) return;
+
+            if (window.innerWidth <= 1480) {
+                if (panel.parentElement !== mobileAnchor) {
+                    mobileAnchor.appendChild(panel);
+                }
+            } else {
+                if (panel.parentElement !== desktopSlot) {
+                    desktopSlot.appendChild(panel);
+                }
+            }
+        }
+
+        window.addEventListener('resize', syncGutterPanelPlacement);
+        document.addEventListener('DOMContentLoaded', syncGutterPanelPlacement);
+
         async function executePolishedPromptInGutter() {
             const polishedText = document.getElementById('polished_output').textContent.trim();
             const logBox = document.getElementById('app_output');
@@ -1774,7 +1797,12 @@ async function submitToCommunity(elementId) {
             const outputArea = document.getElementById('gutter_response_text');
             const submitBtn = document.getElementById('run_polished_gutter_btn');
 
+            syncGutterPanelPlacement();
             panel.style.display = 'flex';
+            if (window.innerWidth <= 1480) {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
             loader.style.display = 'block';
             outputArea.textContent = '';
             submitBtn.disabled = true;
@@ -1872,6 +1900,7 @@ async function submitToCommunity(elementId) {
                 }
             }, { passive: true });
         })();
-    </script>    
+    </script>
+  
 </body>
 </html>
