@@ -628,11 +628,8 @@
         <div class="auth-section">
             {% if current_user.is_authenticated %}
                 <span class="mr-3">Welcome, <strong class="username">{{ current_user.username }}</strong>!</span>
-                <a href="{{ url_for('change_password') }}" class="btn btn-outline-light btn-sm mr-2">Change Password</a>
                 <a href="{{ url_for('subscription') }}" class="btn btn-outline-light btn-sm mr-2">Get Subscription</a>
-                <a href="{{ url_for('landing') }}" class="btn btn-outline-light btn-sm mr-2">Home</a>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm mr-2">More AI Tools🌟</a>
-                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm mr-2">Back🌟</a>
             {% else %}
                 <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm mr-2">Login</a>
                 <a href="{{ url_for('register') }}" class="btn btn-light btn-sm">Register</a>
