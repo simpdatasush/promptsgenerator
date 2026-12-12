@@ -628,7 +628,7 @@
         <div class="auth-section">
             {% if current_user.is_authenticated %}
                 <span class="mr-3">Welcome, <strong class="username">{{ current_user.username }}</strong>!</span>
-                <a href="{{ url_for('subscription') }}" class="btn btn-outline-light btn-sm mr-2">Get Subscription</a>
+                <a href="{{ url_for('subscription') }}" class="btn btn-outline-light btn-sm mr-2">Subscribe</a>
                 <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm mr-2">Back🌟</a>
             {% else %}
                 <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm mr-2">Login</a>
