@@ -842,14 +842,17 @@
                 <div class="gutter-response-header">
                     <span class="text-truncate"><i class="fas fa-robot mr-1"></i> AI Response</span>
                     <div class="d-flex align-items-center flex-shrink-0" style="gap: 4px;">
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(-0.1)" title="Zoom Out (or Pinch In)">
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(-0.1)" title="Zoom Out">
                             A-
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(0.1)" title="Zoom In (or Pinch Out)">
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(0.1)" title="Zoom In">
                             A+
                         </button>
-                        <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="copyGutterResponse()" title="Copy Response">
+                        <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="copyGutterResponse()" title="Copy">
                             <i class="fas fa-copy"></i>
+                        </button>
+                       <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="shareGutterResponse()" title="Share">
+                            <i class="fas fa-share-alt"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="document.getElementById('gutter_response_panel').style.display='none'" title="Close">
                             &times;
@@ -1794,6 +1797,61 @@
                    logBox.scrollTop = logBox.scrollHeight;
                }
            });
+       }
+
+       async function shareGutterResponse() {
+           const text = document.getElementById('gutter_response_text').textContent.trim();
+           const logBox = document.getElementById('app_output');
+           if (!text) return;
+
+           // 1. Auto-copy generated response to clipboard before sharing
+           try {
+               if (navigator.clipboard && navigator.clipboard.writeText) {
+                   await navigator.clipboard.writeText(text);
+               } else {
+                   const ta = document.createElement('textarea');
+                   ta.value = text;
+                   document.body.appendChild(ta);
+                   ta.select();
+                   document.execCommand('copy');
+                   document.body.removeChild(ta);
+               }
+           } catch (copyErr) {
+               console.warn('Auto-copy before share failed:', copyErr);
+           }
+
+           // 2. Trigger built-in OS Share Sheet (Android, iOS, macOS, Windows)
+           if (navigator.share) {
+               try {
+                   await navigator.share({
+                       title: 'SuperPrompter AI Response',
+                       text: text
+                   });
+                   if (logBox) {
+                       const ts = new Date().toLocaleTimeString([], { hour12: false });
+                       const entry = document.createElement('div');
+                       entry.className = 'log-entry success';
+                       entry.innerHTML = `<strong>[${ts}]</strong> Copied and shared response via OS Share.`;
+                       logBox.appendChild(entry);
+                       logBox.scrollTop = logBox.scrollHeight;
+                   }
+               } catch (shareErr) {
+                   // AbortError occurs when the user simply closes the OS share sheet—no error needed
+                   if (shareErr.name !== 'AbortError') {
+                       console.error('OS Share failed:', shareErr);
+                   }
+               }
+           } else {
+               // Graceful fallback for desktop browsers without Web Share API
+               if (logBox) {
+                   const ts = new Date().toLocaleTimeString([], { hour12: false });
+                   const entry = document.createElement('div');
+                   entry.className = 'log-entry info';
+                   entry.innerHTML = `<strong>[${ts}]</strong> Response copied to clipboard (OS Share not supported in this browser).`;
+                   logBox.appendChild(entry);
+                   logBox.scrollTop = logBox.scrollHeight;
+               }
+           }
        }
 
        // --- Two-Finger Pinch-to-Resize & Font Scaling for Android / Mobile ---
