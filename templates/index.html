@@ -14,15 +14,15 @@
        body {
            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
            margin: 0;
-           padding: 0; /* Remove body padding as main-content-wrapper will handle it */
+           padding: 0;
            background-color: #f0f2f5;
            color: #333;
            line-height: 1.6;
        }
 
-       /* New Header Styles */
+       /* Header Styles */
        .app-header {
-           background-color: #343a40; /* Dark background for header */
+           background-color: #343a40;
            color: #ffffff;
            padding: 15px 30px;
            display: flex;
@@ -40,16 +40,21 @@
        }
 
        .app-header .app-logo {
-           height: 40px; /* Adjust logo size */
+           height: 40px;
            margin-right: 15px;
-           border-radius: 5px; /* Added for rounded corners */
+           border-radius: 5px;
        }
 
        .app-header h1 {
            margin: 0;
            font-size: 1.8rem;
            color: #ffffff;
-           text-align: left; /* Override center alignment */
+           text-align: left;
+       }
+
+       .app-header .auth-section {
+           display: flex;
+           align-items: center;
        }
 
        .app-header .auth-section a,
@@ -61,19 +66,27 @@
            transition: color 0.2s ease;
        }
 
+       .app-header .auth-section a.btn-light {
+           color: #212529;
+       }
+
        .app-header .auth-section a:hover {
-           color: #007bff; /* Highlight on hover */
+           color: #007bff;
            text-decoration: underline;
        }
 
+       .app-header .auth-section a.btn-light:hover {
+           color: #0056b3;
+       }
+
        .app-header .auth-section .username {
-           color: #28a745; /* Green for logged-in username */
+           color: #28a745;
            font-weight: bold;
        }
 
        /* Main Content Wrapper */
        .main-content-wrapper {
-           max-width: 1200px; /* Wider container */
+           max-width: 1200px;
            margin: 30px auto;
            background-color: #ffffff;
            padding: 30px;
@@ -104,7 +117,7 @@
        }
 
        .prompt-input-section textarea {
-           width: 100%; /* Ensure textarea takes full width */
+           width: 100%;
            border: 1px solid #ced4da;
            border-radius: 8px;
            padding: 15px;
@@ -116,25 +129,25 @@
        .input-controls {
            display: flex;
            align-items: center;
-           gap: 10px; /* Space between controls */
-           flex-wrap: wrap; /* Allow wrapping on small screens */
+           gap: 10px;
+           flex-wrap: wrap;
        }
 
        .input-controls .form-select {
-           flex-grow: 1; /* Allow select to grow */
-           max-width: 250px; /* Limit max width for select */
+           flex-grow: 1;
+           max-width: 250px;
            border-radius: 5px;
        }
 
        .input-controls .btn {
-           flex-shrink: 0; /* Prevent buttons from shrinking */
+           flex-shrink: 0;
            padding: 10px 15px;
            font-size: 0.95rem;
            border-radius: 5px;
        }
 
-       #generate_prompts_btn, #reverse_prompt_btn { /* Combined styles for both buttons */
-           background-color: #007bff; /* Blue for primary action */
+       #generate_prompts_btn, #reverse_prompt_btn {
+           background-color: #007bff;
            border-color: #007bff;
            font-size: 1.2rem;
            padding: 15px 30px;
@@ -151,49 +164,45 @@
 
        #app_output {
            margin-top: 20px;
-           min-height: 60px;
+           min-height: 50px;
            font-size: 0.95em;
            color: #555;
            background-color: #e9ecef;
            padding: 15px;
            border-radius: 8px;
            border: 1px solid #dee2e6;
-           min-height: 50px;
            overflow-y: auto;
        }
-       /* Specific styles for app_output messages */
+
        #app_output.info {
            background-color: #e9ecef;
            color: #555;
        }
        #app_output.warning {
-           background-color: #fff3cd; /* Light yellow */
-           color: #856404; /* Dark yellow text */
+           background-color: #fff3cd;
+           color: #856404;
            border-color: #ffeeba;
        }
        #app_output.danger {
-           background-color: #f8d7da; /* Light red */
-           color: #721c24; /* Dark red text */
+           background-color: #f8d7da;
+           color: #721c24;
            border-color: #f5c6cb;
        }
        #app_output.success {
-           background-color: #d4edda; /* Light green */
-           color: #155724; /* Dark green text */
+           background-color: #d4edda;
+           color: #155724;
            border-color: #c3e6cb;
        }
-      
 
-      /* Add this to your <style> section in index.html */
-.log-entry.success { color: #28a745; border-left: 3px solid #28a745; padding-left: 10px; }
-.log-entry.warning { color: #ffc107; border-left: 3px solid #ffc107; padding-left: 10px; }
-.log-entry.danger  { color: #dc3545; border-left: 3px solid #dc3545; padding-left: 10px; }
-.log-entry.info    { color: #17a2b8; border-left: 3px solid #17a2b8; padding-left: 10px; }
-
+       .log-entry.success { color: #28a745; border-left: 3px solid #28a745; padding-left: 10px; }
+       .log-entry.warning { color: #ffc107; border-left: 3px solid #ffc107; padding-left: 10px; }
+       .log-entry.danger  { color: #dc3545; border-left: 3px solid #dc3545; padding-left: 10px; }
+       .log-entry.info    { color: #17a2b8; border-left: 3px solid #17a2b8; padding-left: 10px; }
 
        /* Prompt Output Grid */
        .prompt-output-grid {
            display: grid;
-           grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Responsive grid */
+           grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
            gap: 25px;
            margin-top: 30px;
        }
@@ -204,7 +213,7 @@
            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
            display: flex;
            flex-direction: column;
-           min-height: 220px; /* Ensure consistent height */
+           min-height: 220px;
        }
 
        .prompt-output-grid .card-header {
@@ -226,7 +235,6 @@
            overflow-y: auto;
        }
 
-       /* Fixed height for pre tags with scrollbar */
        .prompt-output-grid pre {
            white-space: pre-wrap;
            word-wrap: break-word;
@@ -237,12 +245,11 @@
            border-radius: 5px;
            border: 1px solid #e9ecef;
            flex-grow: 1;
-           margin-bottom: 0; /* Remove default pre margin */
-           max-height: 120px; /* Fixed height */
-           overflow-y: auto; /* Enable vertical scroll */
+           margin-bottom: 0;
+           max-height: 120px;
+           overflow-y: auto;
        }
 
-       /* Token count indicator style */
        .token-count {
            font-size: 0.8rem;
            color: #6c757d;
@@ -250,7 +257,7 @@
            background-color: #e9ecef;
            padding: 3px 8px;
            border-radius: 12px;
-           white-space: nowrap; /* Prevent wrapping */
+           white-space: nowrap;
        }
 
        .prompt-output-grid .btn-sm {
@@ -279,7 +286,7 @@
            padding: 10px 20px;
            font-size: 1rem;
            border-radius: 6px;
-           background-color: #6c757d; /* Grey */
+           background-color: #6c757d;
            color: white;
            transition: background-color 0.2s ease, transform 0.1s ease;
            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -295,7 +302,7 @@
            box-shadow: none;
        }
 
-       /* History Sections (Saved Prompts & Past Raw Requests) */
+       /* History Sections */
        .history-sections {
            margin-top: 40px;
        }
@@ -304,7 +311,7 @@
            border: 1px solid #e0e0e0;
            border-radius: 8px;
            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-           height: 100%; /* Ensure cards in a row have same height */
+           height: 100%;
        }
 
        .history-sections .card-header {
@@ -322,7 +329,7 @@
        }
 
        .history-sections .list-group {
-           max-height: 300px; /* Limit height for scrollability */
+           max-height: 300px;
            overflow-y: auto;
            border: 1px solid #e9ecef;
            border-radius: 5px;
@@ -346,7 +353,7 @@
        }
 
        .download-all-button {
-           background-color: #28a745; /* Green for download */
+           background-color: #28a745;
            border-color: #28a745;
            margin-top: 20px;
            padding: 12px 20px;
@@ -362,11 +369,11 @@
 
        /* Image Input Specific Styles */
        .image-input-section {
-           background-color: #e0f7fa; /* Light cyan background */
+           background-color: #e0f7fa;
            border: 1px solid #b2ebf2;
            border-radius: 8px;
            padding: 20px;
-           margin-top: 20px; /* Adjusted margin */
+           margin-top: 20px;
            text-align: center;
        }
        .image-input-section input[type="file"] {
@@ -383,19 +390,19 @@
            margin-top: 15px;
            border: 1px solid #ccc;
            border-radius: 5px;
-           display: block; /* Ensure it takes its own line */
+           display: block;
            margin-left: auto;
            margin-right: auto;
        }
        .image-input-section button {
-           background-color: #00bcd4; /* Cyan for image processing */
+           background-color: #00bcd4;
            margin-top: 15px;
        }
        .image-input-section button:hover {
            background-color: #0097a7;
        }
        .loading-spinner {
-           display: none; /* Hidden by default */
+           display: none;
            border: 4px solid rgba(0, 0, 0, 0.1);
            border-left-color: #D32F2F;
            border-radius: 50%;
@@ -413,13 +420,35 @@
        @media (max-width: 768px) {
            .app-header {
                flex-direction: column;
-               padding: 10px 15px;
+               align-items: center;
+               padding: 12px 15px;
+               gap: 8px;
            }
            .app-header .logo-section {
-               margin-bottom: 10px;
+               margin-bottom: 4px;
+               justify-content: center;
+               width: 100%;
            }
            .app-header h1 {
                font-size: 1.5rem;
+           }
+           .app-header .auth-section {
+               display: flex;
+               flex-wrap: wrap;
+               justify-content: center;
+               align-items: center;
+               gap: 6px;
+               width: 100%;
+           }
+           .app-header .auth-section a,
+           .app-header .auth-section span {
+               margin-left: 0 !important;
+               margin-right: 0 !important;
+           }
+           .app-header .auth-section span {
+               width: 100%;
+               text-align: center;
+               margin-bottom: 4px;
            }
            .main-content-wrapper {
                margin: 20px auto;
@@ -435,7 +464,7 @@
                margin-bottom: 10px;
            }
            .prompt-output-grid {
-               grid-template-columns: 1fr; /* Stack columns on small screens */
+               grid-template-columns: 1fr;
            }
            .llm-buttons-section .llm-link-group button {
                width: 100%;
@@ -453,8 +482,8 @@
            display: flex;
            justify-content: center;
            align-items: center;
-           z-index: 2000; /* Higher than other elements */
-           visibility: hidden; /* Hidden by default */
+           z-index: 2000;
+           visibility: hidden;
            opacity: 0;
            transition: visibility 0s, opacity 0.3s ease;
        }
@@ -474,7 +503,7 @@
            max-height: 80%;
            overflow-y: auto;
            position: relative;
-           transform: translateY(-20px); /* Slight animation */
+           transform: translateY(-20px);
            transition: transform 0.3s ease;
        }
 
@@ -526,10 +555,11 @@
        #cooldown_timer {
            margin-left: 15px;
            font-weight: bold;
-           color: #dc3545; /* Red for active timer */
-           display: none; /* Hidden by default */
+           color: #dc3545;
+           display: none;
        }
-/* --- Android-Safe Grid & Pinch-Resizable Gutter Response Panel --- */
+
+       /* --- Android-Safe Grid & Pinch-Resizable Gutter Response Panel --- */
        .page-gutter-layout {
            display: grid;
            grid-template-columns: minmax(0, 1fr) minmax(0, 1200px) minmax(0, 1fr);
@@ -590,12 +620,12 @@
            word-break: break-word;
            overflow-wrap: anywhere;
            line-height: 1.55;
-           touch-action: pan-y; /* Allows smooth vertical scroll while letting 2-finger pinch resize */
+           touch-action: pan-y;
            -webkit-overflow-scrolling: touch;
        }
 
        /* Mobile & Android Chrome Responsive Dock */
-@media (max-width: 1480px) {
+       @media (max-width: 1480px) {
            .page-gutter-layout {
                display: block;
                padding: 0 12px;
@@ -621,7 +651,6 @@
 <body>
     <header class="app-header">
         <div class="logo-section">
-            <!-- Placeholder for a logo image. You can replace this with an actual image. -->
             <img src="https://placehold.co/40x40/007bff/ffffff?text=AI" alt="SuperPrompter Logo" class="app-logo">
             <h1>SuperPrompter</h1>
         </div>
@@ -637,180 +666,205 @@
             {% endif %}
         </div>
     </header>
-<div class="page-gutter-layout">
-    <div class="main-content-wrapper">
-        <!-- Flash Messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="alert-container">
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }}">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
 
-        <div class="prompt-input-section card">
-            <div class="card-body">
-                <!-- START: Wrapped content in form tag -->
-                <form id="promptForm">
-                    <label for="prompt_input" class="form-label">Enter your raw prompt idea (or paste text/code for reverse prompting):</label>
-                    <textarea id="prompt_input" name="prompt_input" class="form-control" rows="8" placeholder="e.g., Write a story about a robot who wants to be a chef."></textarea>
-                  
-                    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
-                        <div class="input-controls">
-                            <label for="lang_select" class="sr-only">Voice Input & Output Language:</label>
-                            <select id="lang_select" class="form-control">
-                                <option value="en-US">English (US)</option>
-                                <option value="en-GB">English (UK)</option>
-                                <option value="es-ES">Español (España)</option>
-                                <option value="fr-FR">Français (France)</option>
-                                <option value="de-DE">Deutsch (Deutschland)</option>
-                                <option value="it-IT">Italiano (Italia)</option>
-                                <option value="ja-JP"> 日本語 (日本) </option>
-                                <option value="ko-KR"> 한국어 (대한민국) </option>
-                                <option value="zh-CN"> 中文 (普通话, 简体) </option>
-                                <option value="hi-IN"> हिन्दी (भारत) </option>
-                                <!-- Add more languages as needed -->
-                            </select>
-                            <button type="button" id="voice_input_button" class="btn btn-outline-secondary mt-2 mt-md-0">🎤 Start Voice Input</button>
-                            <input type="file" id="image_input" accept="image/*" class="d-none">
-                            <button type="button" id="trigger_image_input" class="btn btn-outline-secondary mt-2 mt-md-0">📸 Upload Image</button>
-                        </div>
-                        <div class="d-flex flex-column flex-md-row gap-2 mt-3 mt-md-0">
-                            <button type="submit" id="generate_prompts_btn" class="btn btn-primary mb-2 mb-md-0 mr-2">Generate Prompts</button>
-                            <button type="button" id="reverse_prompt_btn" class="btn btn-secondary">Reverse Prompt</button>
-                        </div>
-                        <span id="cooldown_timer"></span>
+    <div class="page-gutter-layout">
+        <div class="main-content-wrapper">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alert-container">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
                     </div>
-                </form>
-                <!-- END: Wrapped content in form tag -->
+                {% endif %}
+            {% endwith %}
 
-                <!-- Image Preview and Processing -->
-                <div class="image-input-section mt-4" style="display: none;">
-                    <h5>Image Input (Handwritten Text)</h5>
-                    <img id="image_preview" class="image-preview" src="#" alt="Image Preview" style="display: none;">
-                    <div id="image_loading_spinner" class="loading-spinner"></div>
-                    <button type="button" id="process_image_button" class="btn btn-info mt-3">📸 Process Image Prompt</button>
-                    <p class="text-muted mt-2" style="font-size: 0.85rem;">
-                        Upload an image containing handwritten text. The AI will attempt to recognize it and use it as your prompt.
-                    </p>
+            <div class="prompt-input-section card">
+                <div class="card-body">
+                    <form id="promptForm">
+                        <label for="prompt_input" class="form-label">Enter your raw prompt idea (or paste text/code for reverse prompting):</label>
+                        <textarea id="prompt_input" name="prompt_input" class="form-control" rows="8" placeholder="e.g., Write a story about a robot who wants to be a chef."></textarea>
+                      
+                        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+                            <div class="input-controls">
+                                <label for="lang_select" class="sr-only">Voice Input & Output Language:</label>
+                                <select id="lang_select" class="form-control">
+                                    <option value="en-US">English (US)</option>
+                                    <option value="en-GB">English (UK)</option>
+                                    <option value="es-ES">Español (España)</option>
+                                    <option value="fr-FR">Français (France)</option>
+                                    <option value="de-DE">Deutsch (Deutschland)</option>
+                                    <option value="it-IT">Italiano (Italia)</option>
+                                    <option value="ja-JP"> 日本語 (日本) </option>
+                                    <option value="ko-KR"> 한국어 (대한민국) </option>
+                                    <option value="zh-CN"> 中文 (普通话, 简体) </option>
+                                    <option value="hi-IN"> हिन्दी (भारत) </option>
+                                </select>
+                                <button type="button" id="voice_input_button" class="btn btn-outline-secondary mt-2 mt-md-0">🎤 Start Voice Input</button>
+                                <input type="file" id="image_input" accept="image/*" class="d-none">
+                                <button type="button" id="trigger_image_input" class="btn btn-outline-secondary mt-2 mt-md-0">📸 Upload Image</button>
+                            </div>
+                            <div class="d-flex flex-column flex-md-row gap-2 mt-3 mt-md-0">
+                                <button type="submit" id="generate_prompts_btn" class="btn btn-primary mb-2 mb-md-0 mr-2">Generate Prompts</button>
+                                <button type="button" id="reverse_prompt_btn" class="btn btn-secondary">Reverse Prompt</button>
+                            </div>
+                            <span id="cooldown_timer"></span>
+                        </div>
+                    </form>
+
+                    <!-- Image Preview and Processing -->
+                    <div class="image-input-section mt-4" style="display: none;">
+                        <h5>Image Input (Handwritten Text)</h5>
+                        <img id="image_preview" class="image-preview" src="#" alt="Image Preview" style="display: none;">
+                        <div id="image_loading_spinner" class="loading-spinner"></div>
+                        <button type="button" id="process_image_button" class="btn btn-info mt-3">📸 Process Image Prompt</button>
+                        <p class="text-muted mt-2" style="font-size: 0.85rem;">
+                            Upload an image containing handwritten text. The AI will attempt to recognize it and use it as your prompt.
+                        </p>
+                    </div>
+
+                    <div id="app_output" class="mt-4 info">Application messages will appear here.</div>
                 </div>
-                <!-- END Image Preview and Processing -->
+            </div>
 
-                <div id="app_output" class="mt-4 info">Application messages will appear here.</div>
+            <div class="prompt-output-grid">
+                <div class="col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Polished Prompt</h5>
+                            <span id="polished_token_count" class="token-count">0 chars</span>
+                            <div>
+                                <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('polished_output')"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Polished Prompt', 'polished_output')"><i class="fas fa-expand-alt"></i> View Full</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <pre id="polished_output"></pre>
+                            <div class="d-flex justify-content-start align-items-center flex-wrap mt-2" style="gap: 8px;">
+                                <button class="save-button btn btn-sm btn-primary" data-prompt-type="polished">Save</button>
+                                <button class="submit-community-btn btn btn-sm btn-success" onclick="submitToCommunity('polished_output')">
+                                    <i class="fas fa-share-square"></i> Send to Marketplace
+                                </button>
+                                <button type="button" id="run_polished_gutter_btn" class="btn btn-sm btn-info font-weight-bold" onclick="executePolishedPromptInGutter()" title="Run Polished Prompt for Response">
+                                    <i class="fas fa-arrow-up"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Creative Variant</h5>
+                            <span id="creative_token_count" class="token-count">0 chars</span>
+                            <div>
+                                <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('creative_output')"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Creative Variant', 'creative_output')"><i class="fas fa-expand-alt"></i> View Full</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <pre id="creative_output"></pre>
+                            <button class="save-button btn btn-sm btn-primary mt-2" data-prompt-type="creative">Save</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Technical Variant</h5>
+                            <span id="technical_token_count" class="token-count">0 chars</span>
+                            <div>
+                                <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('technical_output')"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Technical Variant', 'technical_output')"><i class="fas fa-expand-alt"></i> View Full</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <pre id="technical_output"></pre>
+                            <button class="save-button btn btn-sm btn-primary mt-2" data-prompt-type="technical">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile/Tablet inline anchor right below Polished Prompt -->
+            <div id="mobile_gutter_anchor" class="mt-3"></div>
+
+            <div class="llm-buttons-section">
+                <h3>Open Prompt in LLM</h3>
+                <div class="llm-link-group">
+                    <button id="chatgpt_llm_btn" onclick="openLLM('chatgpt')" disabled>ChatGPT</button>
+                    <button id="claude_llm_btn" onclick="openLLM('claude')" disabled>Claude</button>
+                    <button id="mistral_llm_btn" onclick="openLLM('mistral')" disabled>Mistral</button>
+                    <button id="gemini_llm_btn" onclick="openLLM('gemini')" disabled>Gemini</button>
+                    <button id="grok_llm_btn" onclick="openLLM('grok')" disabled>Grok</button>
+                    <button id="perplexity_llm_btn" onclick="openLLM('perplexity')" disabled>Perplexity</button>
+                    <button id="deepseek_llm_btn" onclick="openLLM('deepseek')" disabled>DeepSeek</button>
+                </div>
+                <p class="text-muted mt-2" style="font-size: 0.85rem;">
+                    (Copy a prompt using the "Copy" button above, then click an LLM button to open its website and paste.)
+                </p>
+            </div>
+
+            <div class="history-sections row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Saved Prompts</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul id="saved_prompts_list" class="list-group">
+                                <!-- Saved prompts will be loaded here -->
+                            </ul>
+                            <button id="download_prompts_btn" class="download-all-button btn btn-success mt-3" onclick="window.location.href='/download_prompts_txt'" disabled>
+                                ⬇️ Download All Prompts (TXT)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Past Raw Requests (Last 10)</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul id="past_raw_requests_list" class="list-group">
+                                <!-- Past raw requests will be loaded here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="prompt-output-grid">
-            <div class="col">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Polished Prompt</h5>
-                        <span id="polished_token_count" class="token-count">0 chars</span>
-                        <div>
-                            <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('polished_output')"><i class="fas fa-copy"></i> Copy</button>
-                            <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Polished Prompt', 'polished_output')"><i class="fas fa-expand-alt"></i> View Full</button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-    <pre id="polished_output"></pre>
-    <div class="d-flex justify-content-start gap-2 mt-2">
-        <button class="save-button btn btn-sm btn-primary" data-prompt-type="polished">Save</button>
-        <button class="submit-community-btn btn btn-sm btn-success" onclick="submitToCommunity('polished_output')">
-            <i class="fas fa-share-square"></i> Send to Marketplace
-        </button>
-<button type="button" id="run_polished_gutter_btn" class="btn btn-sm btn-info font-weight-bold" onclick="executePolishedPromptInGutter()" title="Run Polished Prompt for Response">
-            <i class="fas fa-arrow-up"></i>
-        </button>
-    </div>
-</div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Creative Variant</h5>
-                        <span id="creative_token_count" class="token-count">0 chars</span>
-                        <div>
-                            <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('creative_output')"><i class="fas fa-copy"></i> Copy</button>
-                            <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Creative Variant', 'creative_output')"><i class="fas fa-expand-alt"></i> View Full</button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <pre id="creative_output"></pre>
-                        <button class="save-button btn btn-sm btn-primary mt-2" data-prompt-type="creative">Save</button>
-                    </div>
-                </div>
-            </div>
-            <div class="col">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Technical Variant</h5>
-                        <span id="technical_token_count" class="token-count">0 chars</span>
-                        <div>
-                            <button class="btn btn-sm btn-outline-secondary mr-1" onclick="copyPromptText('technical_output')"><i class="fas fa-copy"></i> Copy</button>
-                            <button class="btn btn-sm btn-outline-info" onclick="openFullContextView('Technical Variant', 'technical_output')"><i class="fas fa-expand-alt"></i> View Full</button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <pre id="technical_output"></pre>
-                        <button class="save-button btn btn-sm btn-primary mt-2" data-prompt-type="technical">Save</button>
-                    </div>
-                </div>
-            </div>
-            <!-- Removed: Shorter Variant -->
-            <!-- Removed: Suggested Additions -->
-        </div>
-
-       <!-- NEW: Mobile/Tablet inline anchor right below Polished Prompt -->
-       <div id="mobile_gutter_anchor" class="mt-3"></div> 
-       
-       <div class="llm-buttons-section">
-            <h3>Open Prompt in LLM</h3>
-            <div class="llm-link-group">
-                <button id="chatgpt_llm_btn" onclick="openLLM('chatgpt')" disabled>ChatGPT</button>
-                <button id="claude_llm_btn" onclick="openLLM('claude')" disabled>Claude</button>
-                <button id="mistral_llm_btn" onclick="openLLM('mistral')" disabled>Mistral</button>
-                <button id="gemini_llm_btn" onclick="openLLM('gemini')" disabled>Gemini</button>
-                <button id="grok_llm_btn" onclick="openLLM('grok')" disabled>Grok</button>
-                <button id="perplexity_llm_btn" onclick="openLLM('perplexity')" disabled>Perplexity</button>
-                <button id="deepseek_llm_btn" onclick="openLLM('deepseek')" disabled>DeepSeek</button>
-            </div>
-            <p class="text-muted mt-2" style="font-size: 0.85rem;">
-                (Copy a prompt using the "Copy" button above, then click an LLM button to open its website and paste.)
-            </p>
-        </div>
-
-        <div class="history-sections row">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Saved Prompts</h5>
-                    </div>
-                    <div class="card-body">
-                        <ul id="saved_prompts_list" class="list-group">
-                            <!-- Saved prompts will be loaded here -->
-                        </ul>
-                        <button id="download_prompts_btn" class="download-all-button btn btn-success mt-3" onclick="window.location.href='/download_prompts_txt'" disabled>
-                            ⬇️ Download All Prompts (TXT)
+        <aside class="right-gutter-slot">
+            <div id="gutter_response_panel" class="gutter-response-panel">
+                <div class="gutter-response-header">
+                    <span class="text-truncate"><i class="fas fa-robot mr-1"></i> AI Response</span>
+                    <div class="d-flex align-items-center flex-shrink-0" style="gap: 4px;">
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(-0.1)" title="Zoom Out (or Pinch In)">
+                            A-
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(0.1)" title="Zoom In (or Pinch Out)">
+                            A+
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="copyGutterResponse()" title="Copy Response">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="document.getElementById('gutter_response_panel').style.display='none'" title="Close">
+                            &times;
                         </button>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Past Raw Requests (Last 10)</h5>
+                <div id="gutter_response_body" class="gutter-response-body">
+                    <div id="gutter_response_loader" class="text-center py-4" style="display: none;">
+                        <i class="fas fa-spinner fa-spin fa-lg text-primary mb-2"></i>
+                        <div class="text-muted small font-weight-bold">Generating AI response...</div>
                     </div>
-                    <div class="card-body">
-                        <ul id="past_raw_requests_list" class="list-group">
-                            <!-- Past raw requests will be loaded here -->
-                        </ul>
-                    </div>
+                    <div id="gutter_response_text"></div>
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
 
     <!-- Full Context View Modal -->
@@ -825,9 +879,8 @@
             </div>
         </div>
     </div>
-    <!-- END Full Context View Modal -->
 
-   <script>
+    <script>
        // --- Message Translations ---
        const MESSAGES = {
            "en-US": {
@@ -836,27 +889,27 @@
                "reverse_prompting": "🧠 Inferring prompt from text/code...",
                "voice_not_supported": "Warning: Your browser does not support Web Speech API for voice input.",
                "listening": "🗣️ Listening (English). Speak now.",
-               "voice_captured":  "✅ Voice input captured. Click \"Generate Prompts\"." ,
-               "voice_error":  "❌ Voice input error:" ,
-               "voice_start_error":  "❌ Error starting voice input:" ,
+               "voice_captured": "✅ Voice input captured. Click \"Generate Prompts\".",
+               "voice_error": "❌ Voice input error:",
+               "voice_start_error": "❌ Error starting voice input:",
                "voice_ended": "Voice input session ended.",
-               "no_prompt_to_save":  "❗ No {type} prompt to save. Generate one first." ,
-               "prompt_saved":  "✅ Prompt saved temporarily!" ,
-               "save_failed":  "❌ Failed to save prompt:" ,
-               "network_error_save":  "❌ Error communicating with server to save prompt:" ,
-               "api_error":  "❌ Error: {error}" ,
-               "generation_failed":  "❌ Failed to generate prompts:" ,
+               "no_prompt_to_save": "❗ No {type} prompt to save. Generate one first.",
+               "prompt_saved": "✅ Prompt saved temporarily!",
+               "save_failed": "❌ Failed to save prompt:",
+               "network_error_save": "❌ Error communicating with server to save prompt:",
+               "api_error": "❌ Error: {error}",
+               "generation_failed": "❌ Failed to generate prompts:",
                "reverse_prompt_failed": "❌ Failed to infer reverse prompt:",
-               "generation_complete":  "✨ All prompt generation tasks complete." ,
+               "generation_complete": "✨ All prompt generation tasks complete.",
                "reverse_prompt_complete": "✨ Reverse prompt inferred successfully.",
-               "no_input_provided": "To enable prompt generation, please share your input first.", // NEW message
+               "no_input_provided": "To enable prompt generation, please share your input first.",
                "api_key_not_configured": "Gemini API Key is not configured or the AI model failed to initialize.",
                "image_processing": "🖼️ Processing image and extracting text...",
-               "image_success":  "✅ Text extracted from image. Click \"Generate Prompts\" to refine." ,
-               "image_error":  "❌ Image processing error:" ,
-               "no_image_selected":  "❗ Please select an image file first." ,
-               "copy_success":  "✅ Prompt copied to clipboard!" ,
-               "copy_fail":  "❌ Failed to copy prompt to clipboard."
+               "image_success": "✅ Text extracted from image. Click \"Generate Prompts\" to refine.",
+               "image_error": "❌ Image processing error:",
+               "no_image_selected": "❗ Please select an image file first.",
+               "copy_success": "✅ Prompt copied to clipboard!",
+               "copy_fail": "❌ Failed to copy prompt to clipboard."
            },
            "es-ES": {
                "application_ready": "Aplicación lista.",
@@ -864,27 +917,27 @@
                "reverse_prompting": "🧠 Infiriendo prompt de texto/código...",
                "voice_not_supported": "Advertencia: Su navegador no soporta la API de Voz para entrada de voz.",
                "listening": "🗣️ Escuchando (Español). Hable ahora.",
-               "voice_captured":  "✅ Entrada de voz capturada. Haga clic en \"Generar Indicaciones\"." ,
-               "voice_error":  "❌ Error de entrada de voz:" ,
-               "voice_start_error":  "❌ Error al iniciar la entrada de voz:" ,
+               "voice_captured": "✅ Entrada de voz capturada. Haga clic en \"Generar Indicaciones\".",
+               "voice_error": "❌ Error de entrada de voz:",
+               "voice_start_error": "❌ Error al iniciar la entrada de voz:",
                "voice_ended": "Sesión de entrada de voz finalizada.",
-               "no_prompt_to_save":  "❗ No hay indicación {type} para guardar. Genere una primero." ,
-               "prompt_saved":  "✅ ¡Indicación guardada temporalmente!" ,
-               "save_failed":  "❌ Error al guardar la indicación:" ,
-               "network_error_save":  "❌ Error de comunicación con el servidor al guardar la indicación:" ,
-               "api_error":  "❌ Error: {error}" ,
-               "generation_failed":  "❌ Fallo al generar indicaciones:" ,
+               "no_prompt_to_save": "❗ No hay indicación {type} para guardar. Genere una primero.",
+               "prompt_saved": "✅ ¡Indicación guardada temporalmente!",
+               "save_failed": "❌ Error al guardar la indicación:",
+               "network_error_save": "❌ Error de comunicación con el servidor al guardar la indicación:",
+               "api_error": "❌ Error: {error}",
+               "generation_failed": "❌ Fallo al generar indicaciones:",
                "reverse_prompt_failed": "❌ Fallo al inferir el prompt inverso:",
-               "generation_complete":  "✨ Todas las tareas de generación de indicaciones completadas." ,
+               "generation_complete": "✨ Todas las tareas de generación de indicaciones completadas.",
                "reverse_prompt_complete": "✨ Prompt inverso inferido con éxito.",
-               "no_input_provided": "Para habilitar la generación de indicaciones, por favor, comparta su entrada primero.", // NEW message
+               "no_input_provided": "Para habilitar la generación de indicaciones, por favor, comparta su entrada primero.",
                "api_key_not_configured": "La clave API de Gemini no está configurada o el modelo de IA no se pudo inicializar.",
                "image_processing": "🖼️ Procesando imagen y extrayendo texto...",
-               "image_success":  "✅ Texto extraído de la imagen. Haga clic en \"Generar Indicaciones\" para afinar." ,
-               "image_error":  "❌ Error de procesamiento de imagen:" ,
-               "no_image_selected":  "❗ Por favor, seleccione un archivo de imagen primero." ,
-               "copy_success":  "✅ Indicación copiada al portapapeles." ,
-               "copy_fail":  "❌ Error al copiar la indicación al portapapeles."
+               "image_success": "✅ Texto extraído de la imagen. Haga clic en \"Generar Indicaciones\" para afinar.",
+               "image_error": "❌ Error de procesamiento de imagen:",
+               "no_image_selected": "❗ Por favor, seleccione un archivo de imagen primero.",
+               "copy_success": "✅ Indicación copiada al portapapeles.",
+               "copy_fail": "❌ Error al copiar la indicación al portapapeles."
            },
            "fr-FR": {
                "application_ready": "Application prête.",
@@ -892,27 +945,27 @@
                "reverse_prompting": "🧠 Inférence de l'invite à partir du texte/code...",
                "voice_not_supported": "Avertissement: Votre navigateur ne prend pas en charge l'API vocale para la saisie vocale.",
                "listening": "🗣️ À l'écoute (Français). Parlez maintenant.",
-               "voice_captured":  "✅ Saisie vocale capturée. Cliquez sur \"Générer les invites\"." ,
-               "voice_error":  "❌ Erreur de saisie vocale :" ,
-               "voice_start_error":  "❌ Erreur au démarrage de la saisie vocale :" ,
+               "voice_captured": "✅ Saisie vocale capturée. Cliquez sur \"Générer les invites\".",
+               "voice_error": "❌ Erreur de saisie vocale :",
+               "voice_start_error": "❌ Erreur au démarrage de la saisie vocale :",
                "voice_ended": "Session de saisie vocale terminée.",
-               "no_prompt_to_save":  "❗ Aucune invite {type} à enregistrer. Générez-en une d'abord." ,
-               "prompt_saved":  "✅ Invite enregistrée temporairement !" ,
-               "save_failed":  "❌ Échec de l'enregistrement de l'invite :" ,
-               "network_error_save":  "❌ Erreur de communication avec le serveur lors de l'enregistrement de l'invite :" ,
-               "api_error":  "❌ Erreur : {error}" ,
-               "generation_failed":  "❌ Échec de la génération des invites :" ,
+               "no_prompt_to_save": "❗ Aucune invite {type} à enregistrer. Générez-en une d'abord.",
+               "prompt_saved": "✅ Invite enregistrée temporairement !",
+               "save_failed": "❌ Échec de l'enregistrement de l'invite :",
+               "network_error_save": "❌ Erreur de communication avec le serveur lors de l'enregistrement de l'invite :",
+               "api_error": "❌ Erreur : {error}",
+               "generation_failed": "❌ Échec de la génération des invites :",
                "reverse_prompt_failed": "❌ Échec de l'inférence de l'invite inverse :",
-               "generation_complete":  "✨ Toutes les tâches de génération d'invites terminées." ,
+               "generation_complete": "✨ Toutes les tâches de génération d'invites terminées.",
                "reverse_prompt_complete": "✨ Invite inverse inférée avec succès.",
-               "no_input_provided": "Pour activer la génération d'invites, veuillez d'abord partager votre saisie.", // NEW message
+               "no_input_provided": "Pour activer la génération d'invites, veuillez d'abord partager votre saisie.",
                "api_key_not_configured": "La clé API Gemini n'est pas configurée ou le modèle d'IA n'a pas pu être initialiser.",
                "image_processing": "🖼️ Traitement de l'image et extraction du texto...",
-               "image_success":  "✅ Texto extraído de la imagen. Haga clic en \"Générer les invites\" para afiner." ,
-               "image_error":  "❌ Error de procesamiento de imagen :" ,
-               "no_image_selected":  "❗ Veuillez seleccionar un archivo de imagen en primer lieu." ,
-               "copy_success":  "✅ Invite copiada en el portapapeles !" ,
-               "copy_fail":  "❌ Échec de la copia de la invite en el portapapeles."
+               "image_success": "✅ Texto extraído de la imagen. Haga clic en \"Générer les invites\" para afiner.",
+               "image_error": "❌ Error de procesamiento de imagen :",
+               "no_image_selected": "❗ Veuillez seleccionar un archivo de imagen en primer lieu.",
+               "copy_success": "✅ Invite copiada en el portapapeles !",
+               "copy_fail": "❌ Échec de la copia de la invite en el portapapeles."
            },
            "de-DE": {
                "application_ready": "Anwendung bereit.",
@@ -920,27 +973,27 @@
                "reverse_prompting": "🧠 Prompt aus Text/Code ableiten...",
                "voice_not_supported": "Warnung: Ihr Browser unterstützt die Web Speech API für die Spracheingabe nicht.",
                "listening": "🗣️ Höre zu (Deutsch). Sprechen Sie jetzt.",
-               "voice_captured":  "✅ Spracheingabe erfasst. Klicken Sie auf „Prompts generieren“." ,
-               "voice_error":  "❌ Fehler bei der Spracheingabe:" ,
-               "voice_start_error":  "❌ Fehler beim Starten der Spracheingabe:" ,
+               "voice_captured": "✅ Spracheingabe erfasst. Klicken Sie auf „Prompts generieren“.",
+               "voice_error": "❌ Fehler bei der Spracheingabe:",
+               "voice_start_error": "❌ Fehler beim Starten der Spracheingabe:",
                "voice_ended": "Spracheingabesitzung beendet.",
-               "no_prompt_to_save":  "❗ Kein {type}-Prompt zum Speichern vorhanden. Generieren Sie zuerst einen." ,
-               "prompt_saved":  "✅ Prompt temporär gespeichert!" ,
-               "save_failed":  "❌ Speichern des Prompts fehlgeschlagen:" ,
-               "network_error_save":  "❌ Fehler bei der Kommunikation mit dem Server beim Speichern des Prompts:" ,
-               "api_error":  "❌ Fehler: {error}" ,
-               "generation_failed":  "❌ Generierung der Prompts fehlgeschlagen:" ,
+               "no_prompt_to_save": "❗ Kein {type}-Prompt zum Speichern vorhanden. Generieren Sie zuerst einen.",
+               "prompt_saved": "✅ Prompt temporär gespeichert!",
+               "save_failed": "❌ Speichern des Prompts fehlgeschlagen:",
+               "network_error_save": "❌ Fehler bei der Kommunikation mit dem Server beim Speichern des Prompts:",
+               "api_error": "❌ Fehler: {error}",
+               "generation_failed": "❌ Generierung der Prompts fehlgeschlagen:",
                "reverse_prompt_failed": "❌ Fehler beim Ableiten des Reverse Prompts:",
-               "generation_complete":  "✨ Alle Prompt-Generierungsaufgaben abgeschlossen." ,
+               "generation_complete": "✨ Alle Prompt-Generierungsaufgaben abgeschlossen.",
                "reverse_prompt_complete": "✨ Reverse Prompt erfolgreich abgeleitet.",
-               "no_input_provided": "Bitte geben Sie zuerst eine Eingabe ein, um die Prompt-Generierung zu aktivieren.", // NEW message
+               "no_input_provided": "Bitte geben Sie zuerst eine Eingabe ein, um die Prompt-Generierung zu aktivieren.",
                "api_key_not_configured": "Der Gemini-API-Schlüssel ist nicht konfiguriert oder das KI-Modell konnte nicht initialisiert werden.",
                "image_processing": "🖼️ Bild wird verarbeitet und Text extrahiert...",
-               "image_success":  "✅ Text aus Bild extrahiert. Klicken Sie auf „Prompts generieren“ zum Verfeinern." ,
-               "image_error":  "❌ Fehler bei der Bildverarbeitung:" ,
-               "no_image_selected":  "❗ Bitte wählen Sie zuerst eine Bilddatei aus." ,
-               "copy_success":  "✅ Prompt in Zwischenablage kopiert!" ,
-               "copy_fail":  "❌ Fehler beim Kopieren des Prompts in die Zwischenablage."
+               "image_success": "✅ Text aus Bild extrahiert. Klicken Sie auf „Prompts generieren“ zum Verfeinern.",
+               "image_error": "❌ Fehler bei der Bildverarbeitung:",
+               "no_image_selected": "❗ Bitte wählen Sie zuerst eine Bilddatei aus.",
+               "copy_success": "✅ Prompt in Zwischenablage kopiert!",
+               "copy_fail": "❌ Fehler beim Kopieren des Prompts in die Zwischenablage."
            },
        };
 
@@ -953,48 +1006,41 @@
            return message;
        }
 
-async function syncLogsFromDB() {
-    const logBox = document.getElementById('app_output');
-    if (!logBox) return;
+       async function syncLogsFromDB() {
+           const logBox = document.getElementById('app_output');
+           if (!logBox) return;
 
-    try {
-        const response = await fetch('/get_app_logs');
-        if (!response.ok) return;
+           try {
+               const response = await fetch('/get_app_logs');
+               if (!response.ok) return;
 
-        const logs = await response.json();
-        if (!Array.isArray(logs) || logs.length === 0) return;
+               const logs = await response.json();
+               if (!Array.isArray(logs) || logs.length === 0) return;
 
-        logBox.innerHTML = '';
-        logs.forEach(log => {
-            const logEntry = document.createElement('div');
-            const safeCategory = ['success', 'warning', 'danger', 'info'].includes(log.category)
-                ? log.category
-                : 'info';
-            logEntry.className = `log-entry ${safeCategory}`;
+               logBox.innerHTML = '';
+               logs.forEach(log => {
+                   const logEntry = document.createElement('div');
+                   const safeCategory = ['success', 'warning', 'danger', 'info'].includes(log.category)
+                       ? log.category
+                       : 'info';
+                   logEntry.className = `log-entry ${safeCategory}`;
 
-            const timeEl = document.createElement('strong');
-            timeEl.textContent = `[${log.timestamp}] `;
+                   const timeEl = document.createElement('strong');
+                   timeEl.textContent = `[${log.timestamp}] `;
 
-            const msgSpan = document.createElement('span');
-            msgSpan.textContent = log.message;
+                   const msgSpan = document.createElement('span');
+                   msgSpan.textContent = log.message;
 
-            logEntry.appendChild(timeEl);
-            logEntry.appendChild(msgSpan);
-            logBox.appendChild(logEntry);
-        });
+                   logEntry.appendChild(timeEl);
+                   logEntry.appendChild(msgSpan);
+                   logBox.appendChild(logEntry);
+               });
 
-        logBox.scrollTop = logBox.scrollHeight;
-    } catch (error) {
-        console.error("Error syncing logs:", error);
-    }
-}
-
-// --- Clean Initialization on Page Load (No Idle DB Polling) ---
-document.addEventListener('DOMContentLoaded', function() {
-    if (typeof fetchAndDisplaySavedPrompts === "function") fetchAndDisplaySavedPrompts();
-    if (typeof fetchAndDisplayRawPrompts === "function") fetchAndDisplayRawPrompts();
-    if (typeof updateAllButtonStates === "function") updateAllButtonStates();
-});
+               logBox.scrollTop = logBox.scrollHeight;
+           } catch (error) {
+               console.error("Error syncing logs:", error);
+           }
+       }
 
        // Function to fetch and display saved prompts
        async function fetchAndDisplaySavedPrompts() {
@@ -1032,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', function() {
        // Function to fetch and display past raw requests
        async function fetchAndDisplayRawPrompts() {
            const pastRawRequestsListElement = document.getElementById('past_raw_requests_list');
-           pastRawRequestsListElement.innerHTML = ''; // Clear previous entries
+           pastRawRequestsListElement.innerHTML = '';
 
            try {
                const response = await fetch('/get_raw_prompts');
@@ -1062,21 +1108,14 @@ document.addEventListener('DOMContentLoaded', function() {
            }
        }
 
-
-       document.addEventListener('DOMContentLoaded', () => {
-           fetchAndDisplaySavedPrompts();
-           fetchAndDisplayRawPrompts();
-           updateAllButtonStates(); // Initial check and update of all button states
-       });
-
        // Cooldown timer variables
        let cooldownTimerInterval;
        const cooldownTimerDisplay = document.getElementById('cooldown_timer');
        const generateButton = document.getElementById('generate_prompts_btn');
        const reversePromptButton = document.getElementById('reverse_prompt_btn');
-       const appOutput = document.getElementById('app_output'); // Get appOutput reference here
+       const appOutput = document.getElementById('app_output');
 
-       // NEW: Get references to all LLM website buttons
+       // Get references to all LLM website buttons
        const chatGPTBtn = document.getElementById('chatgpt_llm_btn');
        const claudeBtn = document.getElementById('claude_llm_btn');
        const mistralBtn = document.getElementById('mistral_llm_btn');
@@ -1087,7 +1126,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
        // Get reference to download button
        const downloadPromptsBtn = document.getElementById('download_prompts_btn');
-
 
        function startCooldownTimer(remainingTime) {
            let timeLeft = remainingTime;
@@ -1105,12 +1143,11 @@ document.addEventListener('DOMContentLoaded', function() {
                cooldownTimerDisplay.textContent = `Cooldown: ${timeLeft}s`;
                if (timeLeft <= 0) {
                    clearInterval(cooldownTimerInterval);
-                   updateAllButtonStates(); // Re-check status to re-enable buttons
+                   updateAllButtonStates();
                }
            }, 1000);
        }
 
-       // Function to enable/disable LLM website buttons
        function setLLMWebsiteButtonsDisabled(isDisabled) {
            if (chatGPTBtn) chatGPTBtn.disabled = isDisabled;
            if (claudeBtn) claudeBtn.disabled = isDisabled;
@@ -1121,15 +1158,12 @@ document.addEventListener('DOMContentLoaded', function() {
            if (deepSeekBtn) deepSeekBtn.disabled = isDisabled;
        }
 
-       // Function to enable/disable save/download buttons
        function setSaveActionButtonsDisabled(isDisabled) {
            document.querySelectorAll('.save-button').forEach(btn => btn.disabled = isDisabled);
            if (downloadPromptsBtn) downloadPromptsBtn.disabled = isDisabled;
        }
 
-
        async function updateAllButtonStates() {
-           const promptInput = document.getElementById('prompt_input').value.trim();
            const selectedLanguage = document.getElementById('lang_select').value;
 
            try {
@@ -1144,36 +1178,30 @@ document.addEventListener('DOMContentLoaded', function() {
                    canGenerate = false;
                    messageType = 'warning';
                    statusMessage = `Cooldown active: Please wait ${data.remaining_time} seconds before your next generation.`;
-                   startCooldownTimer(data.remaining_time); // Start/continue timer
+                   startCooldownTimer(data.remaining_time);
                } else if (data.daily_limit_reached) {
                    canGenerate = false;
                    messageType = 'danger';
                    statusMessage = `Daily limit reached: You have used ${data.daily_count}/2 generations today. Please try again tomorrow.`;
-                   cooldownTimerDisplay.style.display = 'none'; // Ensure timer is hidden
+                   cooldownTimerDisplay.style.display = 'none';
                } else {
-                   // If not on cooldown or limit, show daily count for non-admins
                    if (!data.is_admin) {
                        statusMessage += ` You have used ${data.daily_count}/2 generations today.`;
                    }
-                   cooldownTimerDisplay.style.display = 'none'; // Ensure timer is hidden
+                   cooldownTimerDisplay.style.display = 'none';
                }
 
                appOutput.textContent = statusMessage;
-               appOutput.className = `mt-4 ${messageType}`; // Update class for styling
+               appOutput.className = `mt-4 ${messageType}`;
 
-               // Only disable generate/reverse buttons based on canGenerate
                generateButton.disabled = !canGenerate;
                reversePromptButton.disabled = !canGenerate;
 
-               // LLM action buttons (Save, Get, Download) and LLM website buttons
-               // should only be enabled if there's output, regardless of cooldown/daily limit for generation
                const hasOutput = document.getElementById('polished_output').textContent.trim() !== '' ||
                                  document.getElementById('creative_output').textContent.trim() !== '' ||
                                  document.getElementById('technical_output').textContent.trim() !== '';
 
-               // Enable/disable save/download buttons based ONLY on whether there's output
                setSaveActionButtonsDisabled(!hasOutput);
-               // Enable/disable LLM website buttons based ONLY on whether there's output
                setLLMWebsiteButtonsDisabled(!hasOutput);
 
            } catch (error) {
@@ -1182,63 +1210,46 @@ document.addEventListener('DOMContentLoaded', function() {
                appOutput.className = 'mt-4 danger';
                generateButton.disabled = true;
                reversePromptButton.disabled = true;
-               setSaveActionButtonsDisabled(true); // Disable on error
-               setLLMWebsiteButtonsDisabled(true); // Disable on error
+               setSaveActionButtonsDisabled(true);
+               setLLMWebsiteButtonsDisabled(true);
            }
        }
 
+       // --- Submit Listener for Generate Prompts ---
+       document.getElementById('promptForm').addEventListener('submit', async function(e) {
+           e.preventDefault();
+           const generateBtn = document.getElementById('generate_prompts_btn');
 
-       // --- Updated Submit Listener for Generate Prompts ---
-document.getElementById('promptForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const generateBtn = document.getElementById('generate_prompts_btn');
-    
-    // UI Feedback
-    generateBtn.disabled = true;
-    generateBtn.textContent = 'Processing...';
+           generateBtn.disabled = true;
+           generateBtn.textContent = 'Processing...';
 
-    try {
-        const formData = new FormData(this);
-        const response = await fetch('/generate', { method: 'POST', body: formData });
-        
-        // STAGE 6 CRITICAL STEP: Always sync logs after the server processes the request
-       // ADD THIS LINE HERE
-        await syncLogsFromDB();
+           try {
+               const formData = new FormData(this);
+               const response = await fetch('/generate', { method: 'POST', body: formData });
 
-        if (response.ok) {
-            const data = await response.json();
-            document.getElementById('polished_output').textContent = data.polished;
-            document.getElementById('creative_output').textContent = data.creative;
-            document.getElementById('technical_output').textContent = data.technical;
-            // Existing history refresh
-            if (typeof fetchAndDisplayRawPrompts === "function") fetchAndDisplayRawPrompts();
-        }
-    } catch (error) {
-        console.error("Submission error:", error);
-    } finally {
-        generateBtn.textContent = 'Generate Prompts';
-        updateAllButtonStates(); // Re-check cooldowns
-    }
-});
+               await syncLogsFromDB();
 
-// --- Master Initialization on Page Load ---
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Pull persistent logs from DB immediately
-    syncLogsFromDB();
-    
-    // 2. Initial check for button cooldown states
-    if (typeof updateAllButtonStates === "function") updateAllButtonStates();
-    
-    // 3. (Optional) Refresh logs every 30 seconds for multi-tab sync
-    setInterval(syncLogsFromDB, 30000);
-});
+               if (response.ok) {
+                   const data = await response.json();
+                   document.getElementById('polished_output').textContent = data.polished;
+                   document.getElementById('creative_output').textContent = data.creative;
+                   document.getElementById('technical_output').textContent = data.technical;
+                   refreshAllCharCounts();
+                   if (typeof fetchAndDisplayRawPrompts === "function") fetchAndDisplayRawPrompts();
+               }
+           } catch (error) {
+               console.error("Submission error:", error);
+           } finally {
+               generateBtn.textContent = 'Generate Prompts';
+               updateAllButtonStates();
+           }
+       });
 
-// Event listener for Reverse Prompt button
+       // Event listener for Reverse Prompt button
        reversePromptButton.addEventListener('click', async function() {
-           const promptInput = document.getElementById('prompt_input').value.trim(); // Trim whitespace
+           const promptInput = document.getElementById('prompt_input').value.trim();
            const selectedLanguage = document.getElementById('lang_select').value;
 
-           // Clear previous outputs and token counts
            document.getElementById('polished_output').textContent = '';
            document.getElementById('creative_output').textContent = '';
            document.getElementById('technical_output').textContent = '';
@@ -1247,26 +1258,22 @@ document.addEventListener('DOMContentLoaded', function() {
            document.getElementById('creative_token_count').textContent = '0 chars';
            document.getElementById('technical_token_count').textContent = '0 chars';
 
-           // --- NEW: Input validation ---
            if (!promptInput) {
                appOutput.textContent = getMessage("no_input_provided", selectedLanguage);
                appOutput.className = 'mt-4 warning';
                setSaveActionButtonsDisabled(true);
                setLLMWebsiteButtonsDisabled(true);
-               return; // Stop execution if no input
+               return;
            }
-           // --- END NEW ---
 
            appOutput.textContent = getMessage("reverse_prompting", selectedLanguage);
-           appOutput.className = 'mt-4 info'; // Set to info during generation
+           appOutput.className = 'mt-4 info';
            generateButton.disabled = true;
            reversePromptButton.disabled = true;
-           setSaveActionButtonsDisabled(true); // Disable all LLM-related buttons immediately
-           setLLMWebsiteButtonsDisabled(true); // Disable LLM website buttons immediately
+           setSaveActionButtonsDisabled(true);
+           setLLMWebsiteButtonsDisabled(true);
            reversePromptButton.textContent = 'Inferring...';
            cooldownTimerDisplay.style.display = 'none';
-
-           console.log("Frontend: Sending request to /reverse_prompt...");
 
            try {
                const response = await fetch('/reverse_prompt', {
@@ -1286,11 +1293,10 @@ document.addEventListener('DOMContentLoaded', function() {
                        appOutput.textContent = errorData.error;
                        appOutput.className = 'mt-4 warning';
                        startCooldownTimer(errorData.remaining_time);
-                   } else if (errorData.daily_limit_reached) { // Handle daily limit error
+                   } else if (errorData.daily_limit_reached) {
                        appOutput.textContent = errorData.error;
                        appOutput.className = 'mt-4 danger';
-                   }
-                   else if (response.status === 302) {
+                   } else if (response.status === 302) {
                        window.location.href = response.url;
                        return;
                    } else {
@@ -1306,13 +1312,11 @@ document.addEventListener('DOMContentLoaded', function() {
                    appOutput.className = 'mt-4 danger';
                    console.error("Backend error reported for reverse prompt:", data.error);
                } else {
-                   // Display the inferred prompt in the polished output area
                    document.getElementById('polished_output').textContent = data.inferred_prompt;
                    document.getElementById('polished_token_count').textContent = `${data.inferred_prompt.length} chars`;
                    appOutput.textContent = getMessage("reverse_prompt_complete", selectedLanguage);
                    appOutput.className = 'mt-4 success';
                    fetchAndDisplayRawPrompts();
-                   // Cooldown and button states will be handled by updateAllButtonStates in finally block
                }
 
            } catch (error) {
@@ -1327,11 +1331,10 @@ document.addEventListener('DOMContentLoaded', function() {
                console.error("Fetch error caught in JS for reverse prompt:", error);
            } finally {
                reversePromptButton.textContent = 'Reverse Prompt';
-               updateAllButtonStates(); // Re-check status to re-enable buttons
+               updateAllButtonStates();
            }
        });
-      
-      
+
        // Event listeners for save buttons
        document.querySelectorAll('.save-button').forEach(button => {
            button.addEventListener('click', async function() {
@@ -1473,22 +1476,20 @@ document.addEventListener('DOMContentLoaded', function() {
                voiceInputButton.textContent = '🎤 Start Voice Input';
                voiceInputButton.classList.remove('btn-danger');
                voiceInputButton.classList.add('btn-outline-secondary');
-               if (!appOutput.textContent.startsWith( '❌' ) && !appOutput.textContent.startsWith( '✅' )) {
+               if (!appOutput.textContent.startsWith('❌') && !appOutput.textContent.startsWith('✅')) {
                    appOutput.textContent = getMessage("voice_ended", selectedLanguage);
                    appOutput.className = 'mt-4 info';
                }
            };
        }
 
-
- // --- Image Input JavaScript Logic ---
+       // --- Image Input JavaScript Logic ---
        const imageInput = document.getElementById('image_input');
        const triggerImageInputButton = document.getElementById('trigger_image_input');
        const imagePreview = document.getElementById('image_preview');
        const processImageButton = document.getElementById('process_image_button');
        const imageLoadingSpinner = document.getElementById('image_loading_spinner');
        const imageInputSection = document.querySelector('.image-input-section');
-
 
        triggerImageInputButton.addEventListener('click', () => {
            imageInput.click();
@@ -1521,7 +1522,6 @@ document.addEventListener('DOMContentLoaded', function() {
                return;
            }
 
-           // Show loading spinner and disable button
            imageLoadingSpinner.style.display = 'block';
            processImageButton.disabled = true;
            appOutput.textContent = getMessage("image_processing", selectedLanguage);
@@ -1557,8 +1557,6 @@ document.addEventListener('DOMContentLoaded', function() {
                        promptInputTextarea.value = data.recognized_text;
                        appOutput.textContent = getMessage("image_success", selectedLanguage);
                        appOutput.className = 'mt-4 success';
-                       // Optionally, trigger generate prompts automatically
-                       // document.getElementById('promptForm').requestSubmit();
                    } else {
                        appOutput.textContent = getMessage("image_error", selectedLanguage) + ` No text recognized.`;
                        appOutput.className = 'mt-4 danger';
@@ -1574,68 +1572,62 @@ document.addEventListener('DOMContentLoaded', function() {
                    imageInputSection.style.display = 'none';
                    imagePreview.src = '#';
                    imageInput.value = '';
-                   updateAllButtonStates(); // Re-check status to re-enable generate/reverse buttons
+                   updateAllButtonStates();
                }
            };
            reader.readAsDataURL(file);
        });
 
+       function refreshAllCharCounts() {
+           const outputs = [
+               { text: 'polished_output', count: 'polished_token_count' },
+               { text: 'creative_output', count: 'creative_token_count' },
+               { text: 'technical_output', count: 'technical_token_count' }
+           ];
 
-          
-// 1. Create the Helper Function
-function refreshAllCharCounts() {
-    const outputs = [
-        { text: 'polished_output', count: 'polished_token_count' },
-        { text: 'creative_output', count: 'creative_token_count' },
-        { text: 'technical_output', count: 'technical_token_count' }
-    ];
+           outputs.forEach(item => {
+               const textElement = document.getElementById(item.text);
+               const countElement = document.getElementById(item.count);
+               if (textElement && countElement) {
+                   const length = textElement.textContent.trim().length;
+                   countElement.textContent = `${length} chars`;
+               }
+           });
+       }
 
-    outputs.forEach(item => {
-        const textElement = document.getElementById(item.text);
-        const countElement = document.getElementById(item.count);
-        if (textElement && countElement) {
-            const length = textElement.textContent.trim().length;
-            countElement.textContent = `${length} chars`;
-        }
-    });
-}
-          
-// 2. Update your Copy Function to include the count
-async function copyPromptText(elementId) {
-    const promptText = document.getElementById(elementId).textContent.trim();
-    const charCount = promptText.length;
+       async function copyPromptText(elementId) {
+           const promptText = document.getElementById(elementId).textContent.trim();
+           const selectedLanguage = document.getElementById('lang_select').value;
+           const charCount = promptText.length;
 
-    if (!promptText || charCount === 0) {
-        // Update temporary output
-        appOutput.textContent = getMessage("no_prompt_to_save", selectedLanguage, {type: "selected"});
-        appOutput.className = 'mt-4 warning';
-        return;
-    }
+           if (!promptText || charCount === 0) {
+               appOutput.textContent = getMessage("no_prompt_to_save", selectedLanguage, {type: "selected"});
+               appOutput.className = 'mt-4 warning';
+               return;
+           }
 
-    try {
-        const textarea = document.createElement('textarea');
-        textarea.value = promptText;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+           try {
+               const textarea = document.createElement('textarea');
+               textarea.value = promptText;
+               document.body.appendChild(textarea);
+               textarea.select();
+               document.execCommand('copy');
+               document.body.removeChild(textarea);
 
-        // Update the character count display just in case
-        refreshAllCharCounts();
+               refreshAllCharCounts();
 
-        // Update Log Window
-        const logBox = document.getElementById('app_output');
-        const timestamp = new Date().toLocaleTimeString([], { hour12: false });
-        const logEntry = document.createElement('div');
-        logEntry.className = 'log-entry success';
-        logEntry.innerHTML = `<strong>[${timestamp}]</strong> Success: Copied ${charCount} chars to clipboard.`;
-        logBox.appendChild(logEntry);
-        logBox.scrollTop = logBox.scrollHeight;
+               const logBox = document.getElementById('app_output');
+               const timestamp = new Date().toLocaleTimeString([], { hour12: false });
+               const logEntry = document.createElement('div');
+               logEntry.className = 'log-entry success';
+               logEntry.innerHTML = `<strong>[${timestamp}]</strong> Success: Copied ${charCount} chars to clipboard.`;
+               logBox.appendChild(logEntry);
+               logBox.scrollTop = logBox.scrollHeight;
 
-    } catch (err) {
-        console.error('Failed to copy text:', err);
-    }
-}
+           } catch (err) {
+               console.error('Failed to copy text:', err);
+           }
+       }
 
        // --- Open LLM Function ---
        const LLM_URLS = {
@@ -1649,8 +1641,6 @@ async function copyPromptText(elementId) {
        };
 
        function openLLM(llmKey) {
-           const selectedLanguage = document.getElementById('lang_select').value;
-
            if (LLM_URLS[llmKey]) {
                window.open(LLM_URLS[llmKey], '_blank');
            } else {
@@ -1660,7 +1650,7 @@ async function copyPromptText(elementId) {
            }
        }
 
-// --- Full Context View Modal Functions ---
+       // --- Full Context View Modal Functions ---
        function openFullContextView(title, elementId) {
            const modalOverlay = document.getElementById('fullContextModalOverlay');
            const modalTitle = document.getElementById('fullContextModalTitle');
@@ -1676,229 +1666,202 @@ async function copyPromptText(elementId) {
            const modalOverlay = document.getElementById('fullContextModalOverlay');
            modalOverlay.classList.remove('show');
        }
-      
-async function submitToCommunity(elementId) {
-    const promptContent = document.getElementById(elementId).textContent.trim();
-    const appOutput = document.getElementById('app_output');
-    
-    // Capture the button that was clicked
-    const btn = window.event.target.closest('button');
-    const originalHTML = btn.innerHTML;
 
-    if (!promptContent) {
-        appOutput.innerHTML = `<div class="log-entry warning">⚠️ Nothing to share!</div>`;
-        return;
-    }
+       async function submitToCommunity(elementId) {
+           const promptContent = document.getElementById(elementId).textContent.trim();
+           const appOutput = document.getElementById('app_output');
+           const btn = window.event.target.closest('button');
+           const originalHTML = btn.innerHTML;
 
-    try {
-        // Visual Feedback: Disable button and show spinner
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Sharing...`;
+           if (!promptContent) {
+               appOutput.innerHTML = `<div class="log-entry warning">⚠️ Nothing to share!</div>`;
+               return;
+           }
 
-        const response = await fetch('/submit_to_community', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                prompt_text: promptContent,
-                variant: elementId.split('_')[0] 
-            })
-        });
+           try {
+               btn.disabled = true;
+               btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Sharing...`;
 
-        const result = await response.json();
+               const response = await fetch('/submit_to_community', {
+                   method: 'POST',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({
+                       prompt_text: promptContent,
+                       variant: elementId.split('_')[0]
+                   })
+               });
 
-        if (response.ok) {
-            appOutput.innerHTML = `<div class="log-entry success">✅ Shared to Community Hub!</div>`;
-            btn.innerHTML = `<i class="fas fa-check"></i> Shared`;
-            btn.classList.replace('btn-success', 'btn-outline-success');
-        } else {
-            throw new Error(result.error || "Server rejected submission");
-        }
-    } catch (error) {
-        appOutput.innerHTML = `<div class="log-entry danger">❌ Error: ${error.message}</div>`;
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-    }
-}
-</script>
+               const result = await response.json();
 
-<script 
-    src="{{ url_for('static', filename='js/lexi-widget.js') }}" 
-    data-api-url="/ask-lexi" 
-    data-app-name="app_home" 
-    defer>
-</script>
+               if (response.ok) {
+                   appOutput.innerHTML = `<div class="log-entry success">✅ Shared to Community Hub!</div>`;
+                   btn.innerHTML = `<i class="fas fa-check"></i> Shared`;
+                   btn.classList.replace('btn-success', 'btn-outline-success');
+               } else {
+                   throw new Error(result.error || "Server rejected submission");
+               }
+           } catch (error) {
+               appOutput.innerHTML = `<div class="log-entry danger">❌ Error: ${error.message}</div>`;
+               btn.disabled = false;
+               btn.innerHTML = originalHTML;
+           }
+       }
 
-<aside class="right-gutter-slot">
-            <div id="gutter_response_panel" class="gutter-response-panel">
-                <div class="gutter-response-header">
-                    <span class="text-truncate"><i class="fas fa-robot mr-1"></i> AI Response</span>
-                    <div class="d-flex align-items-center flex-shrink-0" style="gap: 4px;">
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(-0.1)" title="Zoom Out (or Pinch In)">
-                            A-
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(0.1)" title="Zoom In (or Pinch Out)">
-                            A+
-                        </button>
-                        <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="copyGutterResponse()" title="Copy Response">
-                            <i class="fas fa-copy"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="document.getElementById('gutter_response_panel').style.display='none'" title="Close">
-                            &times;
-                        </button>
-                    </div>
-                </div>
-                <div id="gutter_response_body" class="gutter-response-body">
-                    <div id="gutter_response_loader" class="text-center py-4" style="display: none;">
-                        <i class="fas fa-spinner fa-spin fa-lg text-primary mb-2"></i>
-                        <div class="text-muted small font-weight-bold">Generating AI response...</div>
-                    </div>
-                    <div id="gutter_response_text"></div>
-                </div>
-            </div>
-        </aside>
+       // --- Gutter Response Panel Placement & Execution ---
+       function syncGutterPanelPlacement() {
+           const panel = document.getElementById('gutter_response_panel');
+           const desktopSlot = document.querySelector('.right-gutter-slot');
+           const mobileAnchor = document.getElementById('mobile_gutter_anchor');
+           if (!panel || !desktopSlot || !mobileAnchor) return;
 
-   <script>
-        function syncGutterPanelPlacement() {
-            const panel = document.getElementById('gutter_response_panel');
-            const desktopSlot = document.querySelector('.right-gutter-slot');
-            const mobileAnchor = document.getElementById('mobile_gutter_anchor');
-            if (!panel || !desktopSlot || !mobileAnchor) return;
+           if (window.innerWidth <= 1480) {
+               if (panel.parentElement !== mobileAnchor) {
+                   mobileAnchor.appendChild(panel);
+               }
+           } else {
+               if (panel.parentElement !== desktopSlot) {
+                   desktopSlot.appendChild(panel);
+               }
+           }
+       }
 
-            if (window.innerWidth <= 1480) {
-                if (panel.parentElement !== mobileAnchor) {
-                    mobileAnchor.appendChild(panel);
-                }
-            } else {
-                if (panel.parentElement !== desktopSlot) {
-                    desktopSlot.appendChild(panel);
-                }
-            }
-        }
+       window.addEventListener('resize', syncGutterPanelPlacement);
 
-        window.addEventListener('resize', syncGutterPanelPlacement);
-        document.addEventListener('DOMContentLoaded', syncGutterPanelPlacement);
+       async function executePolishedPromptInGutter() {
+           const polishedText = document.getElementById('polished_output').textContent.trim();
+           const logBox = document.getElementById('app_output');
 
-        async function executePolishedPromptInGutter() {
-            const polishedText = document.getElementById('polished_output').textContent.trim();
-            const logBox = document.getElementById('app_output');
+           if (!polishedText) {
+               if (logBox) {
+                   logBox.textContent = "❗ Generate a Polished Prompt first before submitting.";
+                   logBox.className = "mt-4 warning";
+               }
+               return;
+           }
 
-            if (!polishedText) {
-                if (logBox) {
-                    logBox.textContent = "❗ Generate a Polished Prompt first before submitting.";
-                    logBox.className = "mt-4 warning";
-                }
-                return;
-            }
+           const panel = document.getElementById('gutter_response_panel');
+           const loader = document.getElementById('gutter_response_loader');
+           const outputArea = document.getElementById('gutter_response_text');
+           const submitBtn = document.getElementById('run_polished_gutter_btn');
 
-            const panel = document.getElementById('gutter_response_panel');
-            const loader = document.getElementById('gutter_response_loader');
-            const outputArea = document.getElementById('gutter_response_text');
-            const submitBtn = document.getElementById('run_polished_gutter_btn');
+           syncGutterPanelPlacement();
+           panel.style.display = 'flex';
+           if (window.innerWidth <= 1480) {
+               panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+           }
 
-            syncGutterPanelPlacement();
-            panel.style.display = 'flex';
-            if (window.innerWidth <= 1480) {
-                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+           loader.style.display = 'block';
+           outputArea.textContent = '';
+           submitBtn.disabled = true;
 
-            loader.style.display = 'block';
-            outputArea.textContent = '';
-            submitBtn.disabled = true;
+           try {
+               const response = await fetch('/api/execute_polished_prompt', {
+                   method: 'POST',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ prompt: polishedText })
+               });
 
-            try {
-                const response = await fetch('/api/execute_polished_prompt', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: polishedText })
-                });
+               if (response.status === 302) {
+                   window.location.href = response.url;
+                   return;
+               }
 
-                if (response.status === 302) {
-                    window.location.href = response.url;
-                    return;
-                }
+               const data = await response.json();
+               if (!response.ok || data.status !== 'success') {
+                   throw new Error(data.error || `HTTP error ${response.status}`);
+               }
 
-                const data = await response.json();
-                if (!response.ok || data.status !== 'success') {
-                    throw new Error(data.error || `HTTP error ${response.status}`);
-                }
+               outputArea.textContent = data.response;
+           } catch (err) {
+               outputArea.innerHTML = `<span class="text-danger font-weight-bold">❌ ${err.message}</span>`;
+           } finally {
+               loader.style.display = 'none';
+               submitBtn.disabled = false;
+           }
+       }
 
-                outputArea.textContent = data.response;
-            } catch (err) {
-                outputArea.innerHTML = `<span class="text-danger font-weight-bold">❌ ${err.message}</span>`;
-            } finally {
-                loader.style.display = 'none';
-                submitBtn.disabled = false;
-            }
-        }
+       function copyGutterResponse() {
+           const text = document.getElementById('gutter_response_text').textContent.trim();
+           if (!text) return;
+           navigator.clipboard.writeText(text).then(() => {
+               const logBox = document.getElementById('app_output');
+               if (logBox) {
+                   const ts = new Date().toLocaleTimeString([], { hour12: false });
+                   const entry = document.createElement('div');
+                   entry.className = 'log-entry success';
+                   entry.innerHTML = `<strong>[${ts}]</strong> Copied response to clipboard.`;
+                   logBox.appendChild(entry);
+                   logBox.scrollTop = logBox.scrollHeight;
+               }
+           });
+       }
 
-        function copyGutterResponse() {
-            const text = document.getElementById('gutter_response_text').textContent.trim();
-            if (!text) return;
-            navigator.clipboard.writeText(text).then(() => {
-                const logBox = document.getElementById('app_output');
-                if (logBox) {
-                    const ts = new Date().toLocaleTimeString([], { hour12: false });
-                    const entry = document.createElement('div');
-                    entry.className = 'log-entry success';
-                    entry.innerHTML = `<strong>[${ts}]</strong> Copied response to clipboard.`;
-                    logBox.appendChild(entry);
-                    logBox.scrollTop = logBox.scrollHeight;
-                }
-            });
-        }
+       // --- Two-Finger Pinch-to-Resize & Font Scaling for Android / Mobile ---
+       (function initGutterPinchResize() {
+           const panel = document.getElementById('gutter_response_panel');
+           const body = document.getElementById('gutter_response_body') || (panel && panel.querySelector('.gutter-response-body'));
+           if (!panel || !body) return;
 
-        // --- Two-Finger Pinch-to-Resize & Font Scaling for Android / Mobile ---
-        (function initGutterPinchResize() {
-            const panel = document.getElementById('gutter_response_panel');
-            const body = document.getElementById('gutter_response_body') || (panel && panel.querySelector('.gutter-response-body'));
-            if (!panel || !body) return;
+           let currentFontRem = 0.92;
+           let currentMaxHeightVh = 70;
+           let initialPinchDist = null;
+           let startFontRem = currentFontRem;
+           let startMaxHeightVh = currentMaxHeightVh;
 
-            let currentFontRem = 0.92;
-            let currentMaxHeightVh = 70;
-            let initialPinchDist = null;
-            let startFontRem = currentFontRem;
-            let startMaxHeightVh = currentMaxHeightVh;
+           window.adjustGutterScale = function(delta) {
+               currentFontRem = Math.min(1.55, Math.max(0.72, +(currentFontRem + delta).toFixed(2)));
+               body.style.fontSize = currentFontRem + 'rem';
+           };
 
-            window.adjustGutterScale = function(delta) {
-                currentFontRem = Math.min(1.55, Math.max(0.72, +(currentFontRem + delta).toFixed(2)));
-                body.style.fontSize = currentFontRem + 'rem';
-            };
+           function getTouchDistance(t1, t2) {
+               return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+           }
 
-            function getTouchDistance(t1, t2) {
-                return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-            }
+           panel.addEventListener('touchstart', function(e) {
+               if (e.touches.length === 2) {
+                   initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+                   startFontRem = currentFontRem;
+                   startMaxHeightVh = currentMaxHeightVh;
+               }
+           }, { passive: true });
 
-            panel.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 2) {
-                    initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
-                    startFontRem = currentFontRem;
-                    startMaxHeightVh = currentMaxHeightVh;
-                }
-            }, { passive: true });
+           panel.addEventListener('touchmove', function(e) {
+               if (e.touches.length === 2 && initialPinchDist) {
+                   e.preventDefault();
+                   const newDist = getTouchDistance(e.touches[0], e.touches[1]);
+                   const ratio = newDist / initialPinchDist;
 
-            panel.addEventListener('touchmove', function(e) {
-                if (e.touches.length === 2 && initialPinchDist) {
-                    e.preventDefault(); // Prevents whole-page Chrome zoom while resizing the card
-                    const newDist = getTouchDistance(e.touches[0], e.touches[1]);
-                    const ratio = newDist / initialPinchDist;
+                   currentFontRem = Math.min(1.55, Math.max(0.72, +(startFontRem * ratio).toFixed(2)));
+                   body.style.fontSize = currentFontRem + 'rem';
 
-                    currentFontRem = Math.min(1.55, Math.max(0.72, +(startFontRem * ratio).toFixed(2)));
-                    body.style.fontSize = currentFontRem + 'rem';
+                   if (window.innerWidth <= 1480) {
+                       currentMaxHeightVh = Math.min(88, Math.max(35, Math.round(startMaxHeightVh * ratio)));
+                       panel.style.maxHeight = currentMaxHeightVh + 'dvh';
+                   }
+               }
+           }, { passive: false });
 
-                    if (window.innerWidth <= 1480) {
-                        currentMaxHeightVh = Math.min(88, Math.max(35, Math.round(startMaxHeightVh * ratio)));
-                        panel.style.maxHeight = currentMaxHeightVh + 'dvh';
-                    }
-                }
-            }, { passive: false });
+           panel.addEventListener('touchend', function(e) {
+               if (e.touches.length < 2) {
+                   initialPinchDist = null;
+               }
+           }, { passive: true });
+       })();
 
-            panel.addEventListener('touchend', function(e) {
-                if (e.touches.length < 2) {
-                    initialPinchDist = null;
-                }
-            }, { passive: true });
-        })();
+       // --- Single Clean Initialization on Page Load ---
+       document.addEventListener('DOMContentLoaded', function() {
+           if (typeof fetchAndDisplaySavedPrompts === "function") fetchAndDisplaySavedPrompts();
+           if (typeof fetchAndDisplayRawPrompts === "function") fetchAndDisplayRawPrompts();
+           if (typeof updateAllButtonStates === "function") updateAllButtonStates();
+           if (typeof syncGutterPanelPlacement === "function") syncGutterPanelPlacement();
+       });
     </script>
-  
+
+    <script 
+        src="{{ url_for('static', filename='js/lexi-widget.js') }}" 
+        data-api-url="/ask-lexi" 
+        data-app-name="app_home" 
+        defer>
+    </script>
 </body>
 </html>
