@@ -624,6 +624,42 @@
            -webkit-overflow-scrolling: touch;
        }
 
+       /* --- Reverse Reading Order & Line Number Badges --- */
+       #gutter_response_text {
+           display: flex;
+           flex-direction: column-reverse;
+           gap: 8px;
+           white-space: pre-wrap;
+           word-break: break-word;
+           overflow-wrap: anywhere;
+       }
+       #gutter_response_text.normal-order {
+           flex-direction: column;
+       }
+       .reverse-line-block {
+           display: flex;
+           align-items: flex-start;
+           gap: 8px;
+           margin: 0;
+       }
+       .line-num-badge {
+           font-size: 0.72rem;
+           font-weight: 700;
+           color: #007bff;
+           background-color: #e9f2ff;
+           border-radius: 4px;
+           padding: 1px 6px;
+           min-width: 24px;
+           text-align: center;
+           flex-shrink: 0;
+           margin-top: 2px;
+           user-select: none;
+       }
+       .line-content-text {
+           flex: 1;
+           min-width: 0;
+       }
+
        /* Mobile & Android Chrome Responsive Dock */
        @media (max-width: 1480px) {
            .page-gutter-layout {
@@ -848,10 +884,13 @@
                         <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="adjustGutterScale(0.1)" title="Zoom In">
                             A+
                         </button>
+                        <button type="button" id="toggle_order_btn" class="btn btn-sm btn-outline-light py-0 px-2" onclick="toggleGutterOrder()" title="Switch to Normal Top-to-Bottom Order">
+                            <i class="fas fa-sort-amount-down-alt"></i>
+                        </button>
                         <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="copyGutterResponse()" title="Copy">
                             <i class="fas fa-copy"></i>
                         </button>
-                       <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="shareGutterResponse()" title="Share">
+                        <button type="button" class="btn btn-sm btn-light text-primary py-0 px-2" onclick="shareGutterResponse()" title="Share">
                             <i class="fas fa-share-alt"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="document.getElementById('gutter_response_panel').style.display='none'" title="Close">
@@ -1710,7 +1749,68 @@
            }
        }
 
-       // --- Gutter Response Panel Placement & Execution ---
+       // --- Gutter Response Panel Placement, Reverse Reading Order & Execution ---
+       let isGutterReversed = true; // Starts in reverse order (earliest line at bottom)
+
+       function renderGutterResponse(rawText) {
+           const outputArea = document.getElementById('gutter_response_text');
+           const bodyEl = document.getElementById('gutter_response_body');
+           if (!outputArea) return;
+
+           outputArea.dataset.originalText = rawText;
+           outputArea.innerHTML = '';
+           outputArea.classList.toggle('normal-order', !isGutterReversed);
+
+           const lines = rawText.split(/\r?\n/);
+           let lineCounter = 1;
+
+           lines.forEach(line => {
+               const row = document.createElement('div');
+               row.className = 'reverse-line-block';
+
+               if (line.trim().length > 0) {
+                   const num = document.createElement('span');
+                   num.className = 'line-num-badge';
+                   num.textContent = lineCounter++;
+                   row.appendChild(num);
+               }
+
+               const textSpan = document.createElement('span');
+               textSpan.className = 'line-content-text';
+               textSpan.textContent = line || '\u00A0';
+               row.appendChild(textSpan);
+
+               outputArea.appendChild(row);
+           });
+
+           if (bodyEl) {
+               bodyEl.scrollTop = isGutterReversed ? bodyEl.scrollHeight : 0;
+           }
+       }
+
+       function toggleGutterOrder() {
+           const outputArea = document.getElementById('gutter_response_text');
+           const toggleBtn = document.getElementById('toggle_order_btn');
+           const bodyEl = document.getElementById('gutter_response_body');
+           if (!outputArea) return;
+
+           isGutterReversed = !isGutterReversed;
+           outputArea.classList.toggle('normal-order', !isGutterReversed);
+
+           if (toggleBtn) {
+               toggleBtn.title = isGutterReversed
+                   ? 'Switch to Normal Top-to-Bottom Order'
+                   : 'Switch to Reverse Bottom-to-Top Order';
+               toggleBtn.innerHTML = isGutterReversed
+                   ? '<i class="fas fa-sort-amount-down-alt"></i>'
+                   : '<i class="fas fa-sort-amount-up-alt"></i>';
+           }
+
+           if (bodyEl) {
+               bodyEl.scrollTop = isGutterReversed ? bodyEl.scrollHeight : 0;
+           }
+       }
+
        function syncGutterPanelPlacement() {
            const panel = document.getElementById('gutter_response_panel');
            const desktopSlot = document.querySelector('.right-gutter-slot');
@@ -1754,7 +1854,8 @@
            }
 
            loader.style.display = 'block';
-           outputArea.textContent = '';
+           outputArea.innerHTML = '';
+           outputArea.dataset.originalText = '';
            submitBtn.disabled = true;
 
            try {
@@ -1774,7 +1875,7 @@
                    throw new Error(data.error || `HTTP error ${response.status}`);
                }
 
-               outputArea.textContent = data.response;
+               renderGutterResponse(data.response);
            } catch (err) {
                outputArea.innerHTML = `<span class="text-danger font-weight-bold">❌ ${err.message}</span>`;
            } finally {
@@ -1784,7 +1885,8 @@
        }
 
        function copyGutterResponse() {
-           const text = document.getElementById('gutter_response_text').textContent.trim();
+           const outputArea = document.getElementById('gutter_response_text');
+           const text = (outputArea.dataset.originalText || outputArea.textContent || '').trim();
            if (!text) return;
            navigator.clipboard.writeText(text).then(() => {
                const logBox = document.getElementById('app_output');
@@ -1800,7 +1902,8 @@
        }
 
        async function shareGutterResponse() {
-           const text = document.getElementById('gutter_response_text').textContent.trim();
+           const outputArea = document.getElementById('gutter_response_text');
+           const text = (outputArea.dataset.originalText || outputArea.textContent || '').trim();
            const logBox = document.getElementById('app_output');
            if (!text) return;
 
@@ -1836,13 +1939,11 @@
                        logBox.scrollTop = logBox.scrollHeight;
                    }
                } catch (shareErr) {
-                   // AbortError occurs when the user simply closes the OS share sheet—no error needed
                    if (shareErr.name !== 'AbortError') {
                        console.error('OS Share failed:', shareErr);
                    }
                }
            } else {
-               // Graceful fallback for desktop browsers without Web Share API
                if (logBox) {
                    const ts = new Date().toLocaleTimeString([], { hour12: false });
                    const entry = document.createElement('div');
@@ -1923,3 +2024,5 @@
     </script>
 </body>
 </html>
+
+```
