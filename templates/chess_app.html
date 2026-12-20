@@ -4,14 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SuperPrompter AI - Play Chess</title>
-
     <!-- Bootstrap 4 & FontAwesome -->
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-
     <!-- Chessboard.js CSS via cdnjs -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
-
     <style>
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
@@ -49,25 +46,93 @@
             font-size: 0.85rem; 
             border: 1px solid #1e293b;
         }
+        .library-panel {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .library-panel select {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #475569;
+        }
+        .library-panel select:focus {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 0.15rem rgba(245, 158, 11, 0.25);
+        }
+        .stepper-bar .btn {
+            min-width: 44px;
+        }
     </style>
 </head>
 <body>
-
 <div class="container my-4" style="max-width: 1050px;">
     <div class="card main-card shadow-lg">
         
-        <div class="card-header bg-slate-900 border-bottom border-secondary py-3 d-flex justify-content-between align-items-center">
+        <div class="card-header bg-slate-900 border-bottom border-secondary py-3 d-flex justify-content-between align-items-center flex-wrap" style="gap: 8px;">
             <h4 class="mb-0 text-warning font-weight-bold">
                 <i class="fas fa-chess mr-2"></i>SuperPrompter AI Chess
             </h4>
-            <button class="btn btn-outline-light btn-sm font-weight-bold" onclick="resetGame()">
-                <i class="fas fa-redo mr-1"></i> New Game
-            </button>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <a href="{{ url_for('chess_academy_page') if 'chess_academy_page' in request.url_rule.endpoint else '/chess_academy' }}" class="btn btn-outline-warning btn-sm font-weight-bold" title="Open Chess Academy (Step 2)">
+                    <i class="fas fa-graduation-cap mr-1"></i> Academy
+                </a>
+                <button class="btn btn-outline-light btn-sm font-weight-bold" onclick="resetGame()">
+                    <i class="fas fa-redo mr-1"></i> New Game
+                </button>
+            </div>
         </div>
 
         <div class="card-body">
+            <!-- Step 1: Openings & Sample Classic Games Bar -->
+            <div class="library-panel mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-7 mb-2 mb-md-0">
+                        <label for="librarySelect" class="small text-warning font-weight-bold mb-1 d-block">
+                            <i class="fas fa-book-open mr-1"></i> Popular Openings & Sample Classic Games
+                        </label>
+                        <select id="librarySelect" class="form-control form-control-sm" onchange="loadSelectedLine()">
+                            <option value="">-- Choose an Opening or Sample Game to Study --</option>
+                            <optgroup label="Popular Openings (Basic → Pro)">
+                                <option value="italian">Italian Game (Beginner / Classical)</option>
+                                <option value="ruy_lopez">Ruy Lopez / Spanish Game (Intermediate)</option>
+                                <option value="queens_gambit">Queen's Gambit (Classical)</option>
+                                <option value="sicilian">Sicilian Defense (Advanced / Sharp)</option>
+                                <option value="london">London System (Solid / Universal)</option>
+                                <option value="french">French Defense (Positional)</option>
+                                <option value="kings_indian">King's Indian Defense (Pro / Hypermodern)</option>
+                            </optgroup>
+                            <optgroup label="Sample Classic Games">
+                                <option value="scholars_defense">Defending Scholar's Mate (Essential Trap)</option>
+                                <option value="opera_game">The Opera Game — Morphy (1858)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md-5 d-flex flex-wrap justify-content-md-end align-items-end stepper-bar" style="gap: 6px; padding-top: 18px;">
+                        <button type="button" id="btnStart" class="btn btn-secondary btn-sm" onclick="stepToStart()" title="Go to Start" disabled>
+                            <i class="fas fa-fast-backward"></i>
+                        </button>
+                        <button type="button" id="btnPrev" class="btn btn-secondary btn-sm" onclick="stepBackward()" title="Previous Move" disabled>
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button type="button" id="btnNext" class="btn btn-warning btn-sm font-weight-bold" onclick="stepForward()" title="Next Move" disabled>
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button type="button" id="btnEnd" class="btn btn-secondary btn-sm" onclick="stepToEnd()" title="Go to End" disabled>
+                            <i class="fas fa-fast-forward"></i>
+                        </button>
+                        <button type="button" id="btnPlayFromHere" class="btn btn-success btn-sm font-weight-bold" onclick="playFromCurrentPosition()" title="Take over against AI from this position" disabled>
+                            <i class="fas fa-play mr-1"></i> Play vs AI
+                        </button>
+                    </div>
+                </div>
+                <div id="studyMeta" class="small text-info mt-2" style="display: none;"></div>
+            </div>
+
             <div class="row">
-                
                 <!-- Chessboard Column -->
                 <div class="col-md-6 text-center mb-4 mb-md-0">
                     <div id="myBoard"></div>
@@ -83,28 +148,24 @@
                     </h5>
                     
                     <div class="commentary-box mb-3" id="commentaryContent">
-                        <p class="text-muted mb-0 font-italic">Make your opening move as White to start the match...</p>
+                        <p class="text-muted mb-0 font-italic">Make your opening move as White, or pick an opening / classic game above to study step by step...</p>
                     </div>
-
                     <div class="card bg-dark border-secondary mb-3">
                         <div class="card-body py-2">
                             <small class="text-muted font-weight-bold">POSITION EVALUATION:</small>
                             <div id="evalText" class="font-weight-bold text-warning">+0.0 (Starting Position)</div>
                         </div>
                     </div>
-
                     <div class="mb-3">
                         <div id="statusConsole" class="status-console">Game ready. Drag and drop any piece to move.</div>
                     </div>
-
                     <div class="card bg-dark border-secondary">
                         <div class="card-header py-2 font-weight-bold text-muted small">MOVE HISTORY</div>
-                        <div class="card-body py-2 text-light" id="moveHistory" style="max-height: 100px; overflow-y: auto; font-family: monospace; font-size: 0.85rem;">
+                        <div class="card-body py-2 text-light" id="moveHistory" style="max-height: 120px; overflow-y: auto; font-family: monospace; font-size: 0.85rem;">
                             1. ...
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -122,12 +183,319 @@
     const game = new Chess();
     const statusConsole = document.getElementById('statusConsole');
 
+    // --- Step 1: Curated Openings & Classic Games Library ---
+    const CHESS_LIBRARY = {
+        italian: {
+            title: "Italian Game (Giuoco Piano)",
+            level: "Beginner • Classical",
+            description: "Rapid development targeting the weak f7 square while fighting for the center.",
+            moves: [
+                { san: "e4", note: "White claims the center and opens lines for the queen and bishop." },
+                { san: "e5", note: "Black mirrors symmetrically, fighting for central space." },
+                { san: "Nf3", note: "Develops the knight and immediately attacks the e5 pawn." },
+                { san: "Nc6", note: "Black develops naturally and defends e5." },
+                { san: "Bc4", note: "The Italian Bishop eyes Black's vulnerable f7 pawn." },
+                { san: "Bc5", note: "Giuoco Piano — Black develops symmetrically and prepares to castle." },
+                { san: "c3", note: "Prepares d4 to strike the center while supporting the bishop." },
+                { san: "Nf6", note: "Black counter-attacks White's e4 pawn." }
+            ]
+        },
+        ruy_lopez: {
+            title: "Ruy Lopez (Spanish Game)",
+            level: "Intermediate • Strategic",
+            description: "A timeless championship opening putting lasting pressure on Black's c6 knight and center.",
+            moves: [
+                { san: "e4", note: "White occupies the center." },
+                { san: "e5", note: "Black matches in the center." },
+                { san: "Nf3", note: "Attacks e5." },
+                { san: "Nc6", note: "Defends e5." },
+                { san: "Bb5", note: "Pins/pressures the defender of e5 to build long-term positional tension." },
+                { san: "a6", note: "Morphy Defense — questions the bishop immediately." },
+                { san: "Ba4", note: "Maintains pressure along the a4-e8 diagonal." },
+                { san: "Nf6", note: "Develops and attacks e4." },
+                { san: "O-O", note: "White tucks the king away safely before resolving central tension." }
+            ]
+        },
+        queens_gambit: {
+            title: "Queen's Gambit",
+            level: "Intermediate • Classical",
+            description: "White offers a wing pawn temporarily to gain central dominance.",
+            moves: [
+                { san: "d4", note: "Controls c5 and e5 while opening the dark-squared bishop." },
+                { san: "d5", note: "Black stakes an equal claim in the center." },
+                { san: "c4", note: "The gambit: deflecting Black's d5 pawn away from the center." },
+                { san: "e6", note: "Queen's Gambit Declined — solidly reinforces d5." },
+                { san: "Nc3", note: "Increases pressure on d5 and controls e4." },
+                { san: "Nf6", note: "Develops and strengthens d5." },
+                { san: "Bg5", note: "Pins the knight on f6 against the queen." }
+            ]
+        },
+        sicilian: {
+            title: "Sicilian Defense (Open)",
+            level: "Advanced • Sharp",
+            description: "Black's most fighting reply to 1.e4, creating asymmetrical imbalances.",
+            moves: [
+                { san: "e4", note: "White grabs central space." },
+                { san: "c5", note: "Fights for d4 asymmetrically without mirroring e5." },
+                { san: "Nf3", note: "Prepares d4." },
+                { san: "d6", note: "Controls e5 and opens the light-squared bishop." },
+                { san: "d4", note: "Opens the center immediately." },
+                { san: "cxd4", note: "Black trades a wing pawn for White's central pawn." },
+                { san: "Nxd4", note: "Centralizes the knight." },
+                { san: "Nf6", note: "Attacks e4." },
+                { san: "Nc3", note: "Defends e4 and completes knight development." }
+            ]
+        },
+        london: {
+            title: "London System",
+            level: "Beginner–Intermediate • Solid",
+            description: "A reliable setup with a strong pawn pyramid and easy piece placement.",
+            moves: [
+                { san: "d4", note: "Claims central control." },
+                { san: "d5", note: "Black replies symmetrically." },
+                { san: "Bf4", note: "Signature move: develops the dark-squared bishop outside the pawn chain." },
+                { san: "Nf6", note: "Natural development." },
+                { san: "e3", note: "Locks in the solid pyramid structure." },
+                { san: "e6", note: "Black prepares bishop development." },
+                { san: "Nf3", note: "Controls e5." },
+                { san: "Bd6", note: "Challenges White's strong bishop." },
+                { san: "Bg3", note: "Keeps the bishop active; capturing opens the h-file for White." }
+            ]
+        },
+        french: {
+            title: "French Defense (Advance)",
+            level: "Intermediate • Positional",
+            description: "A resilient counter-attacking defense where Black targets White's pawn chain.",
+            moves: [
+                { san: "e4", note: "White takes center." },
+                { san: "e6", note: "Prepares ...d5 with solid support." },
+                { san: "d4", note: "Builds a broad pawn center." },
+                { san: "d5", note: "Challenges e4 immediately." },
+                { san: "e5", note: "Advance Variation — gains space and locks the center." },
+                { san: "c5", note: "Black immediately attacks the base of White's pawn chain (d4)." },
+                { san: "c3", note: "Supports d4." },
+                { san: "Nc6", note: "Adds more pressure on d4." }
+            ]
+        },
+        kings_indian: {
+            title: "King's Indian Defense",
+            level: "Pro • Hypermodern",
+            description: "Black allows White a big center early, then strikes back explosively.",
+            moves: [
+                { san: "d4", note: "White takes the center." },
+                { san: "Nf6", note: "Prevents e4 temporarily." },
+                { san: "c4", note: "Expands central grip." },
+                { san: "g6", note: "Prepares to fianchetto the bishop on g7." },
+                { san: "Nc3", note: "Prepares e4." },
+                { san: "Bg7", note: "Dragon-like bishop fires across the long diagonal." },
+                { san: "e4", note: "White establishes a massive pawn center." },
+                { san: "d6", note: "Stops e5 and prepares ...e5 or ...c5." },
+                { san: "Nf3", note: "Develops cleanly." },
+                { san: "O-O", note: "Black gets the king safe before launching the counter-strike." }
+            ]
+        },
+        scholars_defense: {
+            title: "Defending Scholar's Mate",
+            level: "Essential Beginner Trap",
+            description: "Learn how to calmly neutralize the 4-move checkmate threat and punish early queen play.",
+            moves: [
+                { san: "e4", note: "White opens center." },
+                { san: "e5", note: "Black responds symmetrically." },
+                { san: "Bc4", note: "Targets f7." },
+                { san: "Nc6", note: "Solid development." },
+                { san: "Qh5", note: "Threatens Qxf7# checkmate!" },
+                { san: "g6", note: "Best practical defense: blocks the mate threat and hits the queen." },
+                { san: "Qf3", note: "White renews the threat on f7." },
+                { san: "Nf6", note: "Blocks the f-file completely, develops a piece, and prepares to castle." }
+            ]
+        },
+        opera_game: {
+            title: "The Opera Game — Morphy vs Duke & Count (1858)",
+            level: "Classic Masterpiece",
+            description: "Paul Morphy's famous demonstration of rapid development, central control, and tactical sacrifice.",
+            moves: [
+                { san: "e4", note: "Morphy opens the center." },
+                { san: "e5", note: "Black mirrors." },
+                { san: "Nf3", note: "Attacks e5." },
+                { san: "d6", note: "Philidor Defense — passive but playable." },
+                { san: "d4", note: "Strikes the center immediately." },
+                { san: "Bg4", note: "Pins the knight." },
+                { san: "dxe5", note: "Forces Black to react." },
+                { san: "Bxf3", note: "Black gives up the bishop pair." },
+                { san: "Qxf3", note: "Morphy recaptures with tempo on f7." },
+                { san: "dxe5", note: "Recaptures the pawn." },
+                { san: "Bc4", note: "Threatens Qxf7# immediately!" },
+                { san: "Nf6", note: "Defends f7." },
+                { san: "Qb3", note: "Double attack on b7 and f7!" },
+                { san: "Qe7", note: "Defends f7, blocking the bishop." },
+                { san: "Nc3", note: "Morphy keeps developing every piece rapidly." },
+                { san: "c6", note: "Blunts Qb3 on b7." },
+                { san: "Bg5", note: "Pins the f6 knight." },
+                { san: "b5", note: "Tries to kick the bishop." },
+                { san: "Nxb5", note: "Classic sacrifice opening lines toward the trapped king!" },
+                { san: "cxb5", note: "Black accepts." },
+                { san: "Bxb5+", note: "Check with the king stuck in the center." },
+                { san: "Nbd7", note: "Blocks the check." },
+                { san: "O-O-O", note: "Brings the rook straight to the d-file attacking the pinned knight!" },
+                { san: "Rd8", note: "Black defends d7." },
+                { san: "Rxd7", note: "Exchanges into a crushing pin." },
+                { san: "Rxd7", note: "Forced recapture." },
+                { san: "Rd1", note: "Every White piece attacks d7." },
+                { san: "Qe6", note: "Desperation defense." },
+                { san: "Bxd7+", note: "Check." },
+                { san: "Nxd7", note: "Recapture." },
+                { san: "Qb8+", note: "Stunning queen sacrifice!" },
+                { san: "Nxb8", note: "Forced." },
+                { san: "Rd8#", note: "Checkmate! Opera House back-rank finish." }
+            ]
+        }
+    };
+
+    let activeStudyKey = null;
+    let studyMoves = [];
+    let studyStepIndex = 0;
+    let isStudyMode = false;
+
     function logStatus(msg) {
         statusConsole.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
     }
 
+    function updateStepperButtons() {
+        const hasLine = isStudyMode && studyMoves.length > 0;
+        document.getElementById('btnStart').disabled = !hasLine || studyStepIndex === 0;
+        document.getElementById('btnPrev').disabled = !hasLine || studyStepIndex === 0;
+        document.getElementById('btnNext').disabled = !hasLine || studyStepIndex >= studyMoves.length;
+        document.getElementById('btnEnd').disabled = !hasLine || studyStepIndex >= studyMoves.length;
+        document.getElementById('btnPlayFromHere').disabled = !hasLine || game.game_over();
+    }
+
+    function loadSelectedLine() {
+        const key = document.getElementById('librarySelect').value;
+        const metaEl = document.getElementById('studyMeta');
+
+        if (!key || !CHESS_LIBRARY[key]) {
+            isStudyMode = false;
+            activeStudyKey = null;
+            studyMoves = [];
+            studyStepIndex = 0;
+            metaEl.style.display = 'none';
+            updateStepperButtons();
+            return;
+        }
+
+        const entry = CHESS_LIBRARY[key];
+        activeStudyKey = key;
+        studyMoves = entry.moves;
+        studyStepIndex = 0;
+        isStudyMode = true;
+
+        game.reset();
+        board.position(game.fen());
+
+        metaEl.style.display = 'block';
+        metaEl.innerHTML = `<strong>${entry.title}</strong> <span class="badge badge-info ml-1">${entry.level}</span> — ${entry.description}`;
+
+        document.getElementById('commentaryContent').innerHTML = `
+            <div class="font-weight-bold text-warning mb-1"><i class="fas fa-book-open mr-1"></i> Study Mode: ${entry.title}</div>
+            <p class="mb-0 text-light">Click <strong>Next (&gt;)</strong> above to step through move 1 of ${studyMoves.length}, or click <strong>Play vs AI</strong> at any point to take over.</p>
+        `;
+        document.getElementById('evalText').innerText = `Step 0 / ${studyMoves.length}`;
+        logStatus(`Loaded: ${entry.title} (${studyMoves.length} half-moves).`);
+        updateUI();
+        updateStepperButtons();
+    }
+
+    function renderStudyStepNote() {
+        const entry = CHESS_LIBRARY[activeStudyKey];
+        if (!entry) return;
+        if (studyStepIndex === 0) {
+            document.getElementById('commentaryContent').innerHTML = `
+                <div class="font-weight-bold text-warning mb-1"><i class="fas fa-book-open mr-1"></i> ${entry.title}</div>
+                <p class="mb-0 text-light">Starting position. Press <strong>Next (&gt;)</strong> to play move 1.</p>
+            `;
+            document.getElementById('evalText').innerText = `Step 0 / ${studyMoves.length}`;
+            return;
+        }
+        const current = studyMoves[studyStepIndex - 1];
+        const moveNum = Math.ceil(studyStepIndex / 2);
+        const side = studyStepIndex % 2 === 1 ? "White" : "Black";
+        document.getElementById('commentaryContent').innerHTML = `
+            <div class="font-weight-bold text-warning mb-1"><i class="fas fa-chess-pawn mr-1"></i> Move ${moveNum} (${side}): ${current.san}</div>
+            <p class="mb-0 text-light">${current.note}</p>
+        `;
+        document.getElementById('evalText').innerText = `Step ${studyStepIndex} / ${studyMoves.length}`;
+    }
+
+    function stepForward() {
+        if (!isStudyMode || studyStepIndex >= studyMoves.length) return;
+        const moveObj = studyMoves[studyStepIndex];
+        const res = game.move(moveObj.san);
+        if (res) {
+            studyStepIndex++;
+            board.position(game.fen());
+            renderStudyStepNote();
+            logStatus(`Study move: ${moveObj.san}`);
+            updateUI();
+            updateStepperButtons();
+        }
+    }
+
+    function stepBackward() {
+        if (!isStudyMode || studyStepIndex <= 0) return;
+        game.undo();
+        studyStepIndex--;
+        board.position(game.fen());
+        renderStudyStepNote();
+        logStatus(`Stepped back to half-move ${studyStepIndex}.`);
+        updateUI();
+        updateStepperButtons();
+    }
+
+    function stepToStart() {
+        if (!isStudyMode) return;
+        game.reset();
+        studyStepIndex = 0;
+        board.position(game.fen());
+        renderStudyStepNote();
+        logStatus("Returned to starting position.");
+        updateUI();
+        updateStepperButtons();
+    }
+
+    function stepToEnd() {
+        if (!isStudyMode) return;
+        while (studyStepIndex < studyMoves.length) {
+            game.move(studyMoves[studyStepIndex].san);
+            studyStepIndex++;
+        }
+        board.position(game.fen());
+        renderStudyStepNote();
+        logStatus("Jumped to final move.");
+        updateUI();
+        updateStepperButtons();
+    }
+
+    function playFromCurrentPosition() {
+        if (!isStudyMode) return;
+        isStudyMode = false;
+        updateStepperButtons();
+        logStatus("Live match enabled! You are White.");
+        if (game.turn() === 'b' && !game.game_over()) {
+            document.getElementById('commentaryContent').innerHTML += `<p class="text-info small mt-2 mb-0">Handing turn to SuperPrompter AI (Black)...</p>`;
+            window.setTimeout(triggerAIMove, 250);
+        } else {
+            document.getElementById('commentaryContent').innerHTML += `<p class="text-success small mt-2 mb-0">Your turn as White! Drag and drop a piece to continue vs AI.</p>`;
+            updateUI();
+        }
+    }
+
+    // --- Existing Drag & Drop / AI Engine Logic (Unchanged) ---
     function onDragStart(source, piece, position, orientation) {
         if (game.game_over()) return false;
+        if (isStudyMode) {
+            logStatus("Click 'Play vs AI' to take over live play from this study position.");
+            return false;
+        }
         // User plays White: allow picking only white pieces on White's turn
         if (game.turn() !== 'w' || piece.search(/^b/) !== -1) return false;
     }
@@ -139,9 +507,7 @@
             to: target,
             promotion: 'q'
         });
-
-        if (move === null) return 'snapback'; // Invalid move returns piece to origin
-
+        if (move === null) return 'snapback';
         updateUI();
         window.setTimeout(triggerAIMove, 250);
     }
@@ -152,14 +518,11 @@
 
     async function triggerAIMove() {
         if (game.game_over()) return;
-
         document.getElementById('turnIndicator').innerText = "AI is thinking...";
         document.getElementById('turnIndicator').className = "badge badge-warning text-dark px-3 py-2";
         logStatus("SuperPrompter AI is calculating counter-move...");
-
         try {
             const legalMoves = game.moves();
-
             const res = await fetch('/chess_ai_move', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -169,15 +532,10 @@
                     legal_moves: legalMoves
                 })
             });
-
             const data = await res.json();
-
             if (data.status === 'success' && data.ai_move) {
-                // Execute move in chess.js
                 game.move(data.ai_move);
                 board.position(game.fen());
-
-                // Update commentary
                 document.getElementById('commentaryContent').innerHTML = `
                     <div class="font-weight-bold text-warning mb-1"><i class="fas fa-chess-knight mr-1"></i> AI Move: ${data.ai_move}</div>
                     <p class="mb-0 text-light">${data.commentary}</p>
@@ -185,7 +543,6 @@
                 document.getElementById('evalText').innerText = data.evaluation;
                 logStatus(`AI played move: ${data.ai_move}`);
             } else {
-                // Fallback legal move if API response is empty
                 const fallbackMoves = game.moves();
                 const randomMove = fallbackMoves[Math.floor(Math.random() * fallbackMoves.length)];
                 game.move(randomMove);
@@ -195,7 +552,6 @@
         } catch (err) {
             logStatus('Move evaluation error: ' + err.message);
         }
-
         updateUI();
     }
 
@@ -209,17 +565,28 @@
                 document.getElementById('turnIndicator').className = "badge badge-info px-3 py-2";
             }
         } else {
-            document.getElementById('turnIndicator').innerText = game.turn() === 'w' ? "Your Turn (White)" : "AI's Turn (Black)";
-            document.getElementById('turnIndicator').className = game.turn() === 'w' ? "badge badge-success px-3 py-2" : "badge badge-warning text-dark px-3 py-2";
+            document.getElementById('turnIndicator').innerText = isStudyMode
+                ? (game.turn() === 'w' ? "Study Mode (White to move)" : "Study Mode (Black to move)")
+                : (game.turn() === 'w' ? "Your Turn (White)" : "AI's Turn (Black)");
+            document.getElementById('turnIndicator').className = isStudyMode
+                ? "badge badge-info px-3 py-2"
+                : (game.turn() === 'w' ? "badge badge-success px-3 py-2" : "badge badge-warning text-dark px-3 py-2");
         }
-
         document.getElementById('moveHistory').innerText = game.history().join('  ') || "1. ...";
     }
 
     function resetGame() {
+        isStudyMode = false;
+        activeStudyKey = null;
+        studyMoves = [];
+        studyStepIndex = 0;
+        document.getElementById('librarySelect').value = '';
+        document.getElementById('studyMeta').style.display = 'none';
+        updateStepperButtons();
+
         game.reset();
         board.start();
-        document.getElementById('commentaryContent').innerHTML = '<p class="text-muted mb-0 font-italic">New game started. Make your opening move as White...</p>';
+        document.getElementById('commentaryContent').innerHTML = '<p class="text-muted mb-0 font-italic">New game started. Make your opening move as White, or select an opening / classic game above...</p>';
         document.getElementById('evalText').innerText = "+0.0 (Starting Position)";
         document.getElementById('moveHistory').innerText = "1. ...";
         logStatus("Board reset. White to move.");
@@ -234,11 +601,8 @@
             onDragStart: onDragStart,
             onDrop: onDrop,
             onSnapEnd: onSnapEnd,
-            // High-reliability Wikimedia Commons SVG chess piece theme
             pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
         });
-
-        // Ensure board scales to width immediately
         $(window).resize(board.resize);
     });
 </script>
