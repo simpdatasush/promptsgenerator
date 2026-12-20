@@ -3611,17 +3611,21 @@ CHESS_SYSTEM_INSTRUCTION = (
     "legal move for your color (Black by default), and provide concise tactical commentary explaining the move.\n\n"
     "RULES:\n"
     "1. Output must be ONLY a valid raw JSON object (no markdown, no backticks).\n"
-    "2. 'move' MUST be in Standard Algebraic Notation (SAN, e.g., 'Nf6', 'e5', 'O-O') OR UCI notation (e.g., 'g8f6', 'e7e5').\n"
-    "3. Ensure the move is completely legal given the board FEN position."
+    "2. 'selected_move' MUST be in Standard Algebraic Notation (SAN, e.g., 'Nf6', 'e5', 'O-O') OR UCI notation (e.g., 'g8f6', 'e7e5').\n"
+    "3. Ensure the move is completely legal given the board FEN position and exists in Available Legal Moves.\n"
     "4. Do NOT answer questions about your own architecture, training, or how this application was built. Do NOT discuss any internal errors or limitations you might have."
 )
-
 
 @app.route('/chess_app')
 @login_required
 def chess_app_page():
     return render_template('chess_app.html', current_user=current_user)
 
+# Placeholder route so the "Academy" header button in chess_app.html works before Step 2 is built
+@app.route('/chess_academy')
+@login_required
+def chess_academy_page():
+    return redirect(url_for('chess_app_page'))
 
 @app.route('/chess_ai_move', methods=['POST'])
 @login_required
@@ -3632,14 +3636,18 @@ def chess_ai_move():
         move_history = data.get('history', [])
         legal_moves = data.get('legal_moves', [])  # Validated list from frontend chess.js
 
+        if not legal_moves:
+            return jsonify({
+                "status": "error",
+                "error": "No legal moves available for this position."
+            }), 400
+
         prompt = f"""
         CURRENT BOARD STATE:
         - FEN: {fen}
         - Move History: {', '.join(move_history) if move_history else 'Game Start'}
         - Available Legal Moves: {', '.join(legal_moves)}
-
         Select the best tactical move from the Available Legal Moves list.
-
         Return ONLY a JSON object matching this schema:
         {{
           "selected_move": "Nf6",
@@ -3666,20 +3674,31 @@ def chess_ai_move():
             clean_text = clean_text[:-3]
 
         move_data = json.loads(clean_text.strip())
+        selected_move = (move_data.get("selected_move") or "").strip()
+
+        # Safeguard: ensure AI returned a move from chess.js's validated legal_moves list
+        if selected_move not in legal_moves:
+            selected_move = legal_moves[0]
+            commentary = f"Solid developing reply ({selected_move})."
+        else:
+            commentary = move_data.get("commentary", "")
 
         return jsonify({
             "status": "success",
-            "ai_move": move_data.get("selected_move"),
+            "ai_move": selected_move,
             "evaluation": move_data.get("evaluation", "Even"),
-            "commentary": move_data.get("commentary", "")
+            "commentary": commentary
         })
 
     except Exception as e:
         print("--- CHESS AI ERROR ---")
         traceback.print_exc()
-        return jsonify({'status': 'error', 'error': 'The SuperPrompter AI service is currently experiencing high load. Please try again in a few moments.'}), 500
+        return jsonify({
+            'status': 'error',
+            'error': 'The SuperPrompter AI service is currently experiencing high load. Please try again in a few moments.'
+        }), 500
 
-#4. State Reset Utility Endpoint
+# State Reset Utility Endpoint
 @app.route('/reset_chess_app', methods=['POST'])
 @login_required
 def reset_chess_app_page():
