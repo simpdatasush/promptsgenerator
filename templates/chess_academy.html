@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperPrompter AI - Chess Academy</title>
+    <!-- Bootstrap 4 & FontAwesome -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <!-- Chessboard.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b1329;
+            color: #f8fafc;
+        }
+        .main-card {
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            background-color: #0f172a;
+        }
+        #academyBoard {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .track-tabs .nav-link {
+            color: #cbd5e1;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+        .track-tabs .nav-link.active {
+            background-color: #f59e0b;
+            color: #0f172a;
+            border-color: #f59e0b;
+        }
+        .lesson-item {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .lesson-item:hover {
+            border-color: #f59e0b;
+            background-color: #263349;
+        }
+        .lesson-item.active {
+            border-color: #f59e0b;
+            background-color: #2b3952;
+            box-shadow: 0 0 0 1px #f59e0b;
+        }
+        .coach-box {
+            background-color: #1e293b;
+            border-left: 4px solid #38bdf8;
+            padding: 14px;
+            border-radius: 6px;
+            min-height: 95px;
+            font-size: 0.93rem;
+        }
+        .status-console {
+            background-color: #020617;
+            color: #38bdf8;
+            font-family: monospace;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            border: 1px solid #1e293b;
+        }
+        .form-control-dark {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #475569;
+        }
+        .form-control-dark:focus {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 0.15rem rgba(245, 158, 11, 0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="container my-4" style="max-width: 1120px;">
+    <div class="card main-card shadow-lg">
+        <!-- Header -->
+        <div class="card-header border-bottom border-secondary py-3 d-flex justify-content-between align-items-center flex-wrap" style="gap: 8px;">
+            <h4 class="mb-0 text-warning font-weight-bold">
+                <i class="fas fa-graduation-cap mr-2"></i>SuperPrompter Chess Academy
+            </h4>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <a href="{{ url_for('chess_app_page') }}" class="btn btn-outline-light btn-sm font-weight-bold">
+                    <i class="fas fa-chess mr-1"></i> Back to Play
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <!-- Track Tabs: Basic -> Pro -->
+            <ul class="nav nav-pills track-tabs mb-3" id="trackTabs">
+                <li class="nav-item">
+                    <button class="nav-link active" data-track="foundations" onclick="selectTrack('foundations', this)">
+                        1. Foundations
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-track="openings" onclick="selectTrack('openings', this)">
+                        2. Opening Principles
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-track="tactics" onclick="selectTrack('tactics', this)">
+                        3. Tactics & Patterns
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-track="endgame" onclick="selectTrack('endgame', this)">
+                        4. Endgame & Strategy
+                    </button>
+                </li>
+            </ul>
+
+            <div class="row">
+                <!-- Left Column: Curriculum Lessons List -->
+                <div class="col-lg-3 mb-4 mb-lg-0">
+                    <div class="small text-muted font-weight-bold mb-2">LESSONS</div>
+                    <div id="lessonList"></div>
+                </div>
+
+                <!-- Center Column: Interactive Board -->
+                <div class="col-lg-5 text-center mb-4 mb-lg-0">
+                    <div id="academyBoard"></div>
+                    <div class="mt-3 d-flex justify-content-center flex-wrap" style="gap: 6px;">
+                        <span class="badge badge-info px-3 py-2" id="puzzleStatus">Select a lesson</span>
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="showSolutionMove()" id="btnShowSolution" disabled>
+                            <i class="fas fa-lightbulb mr-1"></i> Show Solution
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetCurrentLesson()">
+                            <i class="fas fa-undo mr-1"></i> Reset Position
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Lesson Brief + Ask Grandmaster AI -->
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary mb-3">
+                        <div class="card-body py-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="text-warning font-weight-bold mb-0" id="lessonTitle">Welcome to the Academy</h6>
+                                <span class="badge badge-secondary" id="lessonLevel">Basic</span>
+                            </div>
+                            <p class="small text-light mb-2" id="lessonGoal">
+                                Pick a track and lesson on the left to load an interactive position.
+                            </p>
+                            <div class="small text-info" id="lessonHint"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ask Grandmaster AI Coach -->
+                    <div class="card bg-dark border-secondary mb-3">
+                        <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                            <span class="small font-weight-bold text-warning">
+                                <i class="fas fa-robot mr-1"></i> Ask Grandmaster AI
+                            </span>
+                            <select id="coachLevel" class="form-control form-control-sm form-control-dark" style="width: auto;">
+                                <option value="beginner">Beginner</option>
+                                <option value="club">Club</option>
+                                <option value="pro">Pro</option>
+                            </select>
+                        </div>
+                        <div class="card-body py-2">
+                            <textarea id="coachQuestion" class="form-control form-control-sm form-control-dark mb-2" rows="2" placeholder="Ask about this position (e.g., Why is the knight strong here?)"></textarea>
+                            <button type="button" id="askCoachBtn" class="btn btn-info btn-sm btn-block font-weight-bold" onclick="askGrandmasterAI()">
+                                <i class="fas fa-comment-dots mr-1"></i> Explain Position
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="coach-box mb-3" id="coachResponse">
+                        <span class="text-muted font-italic">AI Coach feedback will appear here.</span>
+                    </div>
+
+                    <div id="statusConsole" class="status-console">Academy ready.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+
+<script>
+    const ACADEMY_CURRICULUM = {
+        foundations: [
+            {
+                id: "castling_safety",
+                title: "Castling & King Safety",
+                level: "Basic",
+                fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+                goal: "Move your king to safety and activate the rook in a single turn.",
+                hint: "Drag White's king from e1 to g1 to castle kingside (O-O).",
+                solution: "O-O",
+                explanation: "Castling (O-O) tucks the king behind pawns while bringing the rook toward the center."
+            },
+            {
+                id: "back_rank_mate",
+                title: "Basic Checkmate Pattern",
+                level: "Basic",
+                fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+                goal: "Deliver checkmate in 1 move using the rook.",
+                hint: "The black king has no escape squares behind the f7, g7, h7 pawns.",
+                solution: "Ra8#",
+                explanation: "Ra8# is a classic back-rank checkmate. Always create a 'luft' (escape square) for your king."
+            }
+        ],
+        openings: [
+            {
+                id: "center_control",
+                title: "Fight for the Center",
+                level: "Beginner",
+                fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                goal: "Claim central space and open lines for both bishop and queen.",
+                hint: "Try moving your e-pawn two squares forward (e4).",
+                solution: "e4",
+                explanation: "1.e4 immediately stakes a claim in the center and opens the f1 bishop and queen."
+            },
+            {
+                id: "develop_knights",
+                title: "Knights Before Bishops",
+                level: "Beginner",
+                fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                goal: "Develop a minor piece while creating an immediate threat.",
+                hint: "Develop your kingside knight toward the center attacking e5.",
+                solution: "Nf3",
+                explanation: "Nf3 develops toward the center, prepares castling, and forces Black to defend e5."
+            }
+        ],
+        tactics: [
+            {
+                id: "knight_fork",
+                title: "Royal Knight Fork",
+                level: "Intermediate",
+                fen: "r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w q - 0 1",
+                goal: "Win material by attacking both the king and the rook at once.",
+                hint: "Look for a knight jump that checks the king on e8.",
+                solution: "Nxc7+",
+                explanation: "Nxc7+ forks the Black king on e8 and the rook on a8, winning the rook cleanly."
+            },
+            {
+                id: "pin_tactic",
+                title: "Exploiting a Pin",
+                level: "Intermediate",
+                fen: "r2qk2r/ppp2ppp/2np1n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 2 6",
+                goal: "Develop your dark-squared bishop to pin a defender.",
+                hint: "Move the c1 bishop to pin the f6 knight against the queen.",
+                solution: "Bg5",
+                explanation: "Bg5 pins the knight on f6 against the Black queen on d8, limiting Black's counterplay."
+            }
+        ],
+        endgame: [
+            {
+                id: "opposition",
+                title: "King & Pawn Opposition",
+                level: "Advanced",
+                fen: "4k3/8/8/4K3/4P3/8/8/8 w - - 0 1",
+                goal: "Advance your king carefully to support the passed pawn.",
+                hint: "Push your king forward to d5 or f5 to outflank Black's king.",
+                solution: "Kd6",
+                explanation: "Keeping the king in front of the pawn is the key principle to convert King + Pawn endgames."
+            },
+            {
+                id: "pawn_promotion",
+                title: "Breakthrough & Promotion",
+                level: "Pro",
+                fen: "8/4P3/8/8/8/5k2/8/4K3 w - - 0 1",
+                goal: "Promote your passed pawn immediately.",
+                hint: "Push the pawn on e7 to the 8th rank.",
+                solution: "e8=Q",
+                explanation: "Promoting with e8=Q creates decisive material advantage for a straightforward win."
+            }
+        ]
+    };
+
+    let board = null;
+    const game = new Chess();
+    let currentTrack = "foundations";
+    let currentLesson = null;
+
+    function logStatus(msg) {
+        document.getElementById('statusConsole').innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    }
+
+    function selectTrack(trackKey, btnEl) {
+        currentTrack = trackKey;
+        document.querySelectorAll('#trackTabs .nav-link').forEach(el => el.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        renderLessonList();
+        const firstLesson = ACADEMY_CURRICULUM[trackKey][0];
+        if (firstLesson) loadLesson(firstLesson.id);
+    }
+
+    function renderLessonList() {
+        const container = document.getElementById('lessonList');
+        container.innerHTML = '';
+        (ACADEMY_CURRICULUM[currentTrack] || []).forEach(lesson => {
+            const item = document.createElement('div');
+            item.className = 'lesson-item' + (currentLesson && currentLesson.id === lesson.id ? ' active' : '');
+            item.onclick = () => loadLesson(lesson.id);
+            item.innerHTML = `
+                <div class="font-weight-bold small">${lesson.title}</div>
+                <span class="badge badge-secondary mt-1" style="font-size: 0.7rem;">${lesson.level}</span>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function loadLesson(lessonId) {
+        const lessons = ACADEMY_CURRICULUM[currentTrack] || [];
+        const found = lessons.find(l => l.id === lessonId);
+        if (!found) return;
+
+        currentLesson = found;
+        game.load(found.fen);
+        board.position(game.fen());
+
+        document.getElementById('lessonTitle').innerText = found.title;
+        document.getElementById('lessonLevel').innerText = found.level;
+        document.getElementById('lessonGoal').innerText = found.goal;
+        document.getElementById('lessonHint').innerText = `Hint: ${found.hint}`;
+        document.getElementById('puzzleStatus').innerText = "Your Turn — Find the Move";
+        document.getElementById('puzzleStatus').className = "badge badge-info px-3 py-2";
+        document.getElementById('btnShowSolution').disabled = false;
+        document.getElementById('coachResponse').innerHTML = '<span class="text-muted font-italic">Try the move on the board, or ask Grandmaster AI below.</span>';
+
+        renderLessonList();
+        logStatus(`Loaded lesson: ${found.title}`);
+    }
+
+    function resetCurrentLesson() {
+        if (!currentLesson) return;
+        loadLesson(currentLesson.id);
+    }
+
+    function showSolutionMove() {
+        if (!currentLesson) return;
+        game.load(currentLesson.fen);
+        game.move(currentLesson.solution);
+        board.position(game.fen());
+        document.getElementById('puzzleStatus').innerText = `Solution: ${currentLesson.solution}`;
+        document.getElementById('puzzleStatus').className = "badge badge-warning text-dark px-3 py-2";
+        document.getElementById('coachResponse').innerHTML = `
+            <div class="font-weight-bold text-warning mb-1">Solution: ${currentLesson.solution}</div>
+            <p class="mb-0 text-light">${currentLesson.explanation}</p>
+        `;
+        logStatus(`Solution displayed: ${currentLesson.solution}`);
+    }
+
+    function onDragStart(source, piece) {
+        if (!currentLesson || game.game_over()) return false;
+        if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+            (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+            return false;
+        }
+    }
+
+    function onDrop(source, target) {
+        const move = game.move({ from: source, to: target, promotion: 'q' });
+        if (move === null) return 'snapback';
+
+        if (currentLesson && move.san === currentLesson.solution) {
+            document.getElementById('puzzleStatus').innerText = `Correct! ${move.san}`;
+            document.getElementById('puzzleStatus').className = "badge badge-success px-3 py-2";
+            document.getElementById('coachResponse').innerHTML = `
+                <div class="font-weight-bold text-success mb-1"><i class="fas fa-check-circle mr-1"></i> Well Played! (${move.san})</div>
+                <p class="mb-0 text-light">${currentLesson.explanation}</p>
+            `;
+            logStatus(`Solved: ${currentLesson.title}`);
+        } else {
+            document.getElementById('puzzleStatus').innerText = "Not the best move — try again!";
+            document.getElementById('puzzleStatus').className = "badge badge-danger px-3 py-2";
+            logStatus(`Played ${move.san}. Try another idea or click Show Solution.`);
+            window.setTimeout(() => {
+                game.undo();
+                board.position(game.fen());
+            }, 650);
+        }
+    }
+
+    function onSnapEnd() {
+        board.position(game.fen());
+    }
+
+    async function askGrandmasterAI() {
+        const btn = document.getElementById('askCoachBtn');
+        const level = document.getElementById('coachLevel').value;
+        const question = document.getElementById('coachQuestion').value.trim();
+        const box = document.getElementById('coachResponse');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Thinking...';
+        logStatus(`Asking Grandmaster AI (${level} mode)...`);
+
+        try {
+            const res = await fetch('/chess_explain_position', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fen: game.fen(),
+                    level: level,
+                    question: question || "Explain the key tactical and strategic ideas in this position."
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                box.innerHTML = `
+                    <div class="font-weight-bold text-info mb-1"><i class="fas fa-robot mr-1"></i> Coach (${level.toUpperCase()})</div>
+                    <p class="mb-0 text-light">${data.explanation}</p>
+                `;
+                logStatus("Coach explanation received.");
+            } else {
+                box.innerHTML = `<span class="text-danger">${data.error || 'Could not retrieve coaching feedback.'}</span>`;
+            }
+        } catch (err) {
+            box.innerHTML = `<span class="text-danger">Network error: ${err.message}</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-comment-dots mr-1"></i> Explain Position';
+        }
+    }
+
+    $(document).ready(function() {
+        board = Chessboard('academyBoard', {
+            draggable: true,
+            position: 'start',
+            onDragStart: onDragStart,
+            onDrop: onDrop,
+            onSnapEnd: onSnapEnd,
+            pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+        });
+        $(window).resize(board.resize);
+        selectTrack('foundations', document.querySelector('#trackTabs .nav-link'));
+    });
+</script>
+</body>
+</html>
