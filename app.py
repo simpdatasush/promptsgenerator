@@ -3621,12 +3621,6 @@ CHESS_SYSTEM_INSTRUCTION = (
 def chess_app_page():
     return render_template('chess_app.html', current_user=current_user)
 
-# Placeholder route so the "Academy" header button in chess_app.html works before Step 2 is built
-@app.route('/chess_academy')
-@login_required
-def chess_academy_page():
-    return redirect(url_for('chess_app_page'))
-
 @app.route('/chess_ai_move', methods=['POST'])
 @login_required
 def chess_ai_move():
@@ -3704,6 +3698,57 @@ def chess_ai_move():
 def reset_chess_app_page():
     return jsonify({"status": "cleared"})
 
+# Placeholder route so the "Academy" header button in chess_app.html works before Step 2 is built
+@app.route('/chess_academy')
+@login_required
+def chess_academy_page():
+    return render_template('chess_academy.html', current_user=current_user)
+
+@app.route('/chess_explain_position', methods=['POST'])
+@login_required
+def chess_explain_position():
+    try:
+        data = request.get_json() or {}
+        fen = data.get('fen', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
+        level = (data.get('level') or 'beginner').lower()
+        question = (data.get('question') or 'Explain the key ideas in this position.').strip()
+
+        level_guidance = {
+            'beginner': 'Use simple, encouraging language. Avoid heavy jargon. Focus on piece safety, development, and clear next ideas.',
+            'club': 'Use standard chess terminology (pins, forks, outposts, pawn structure) and give concise practical plans.',
+            'pro': 'Give a crisp, grandmaster-level positional and tactical evaluation with candidate moves and key imbalances.'
+        }.get(level, 'Keep the explanation clear and practical.')
+
+        prompt = f"""
+        You are SuperPrompter Chess Academy Coach.
+        Student Level: {level.upper()} ({level_guidance})
+        Board Position (FEN): {fen}
+        Student Question: {question}
+
+        Provide a concise, helpful response in plain text (3 to 5 sentences max, no markdown formatting).
+        """
+
+        response = gemma_client.models.generate_content(
+            model=IMG_TEXT_DEFAULT_MODEL,
+            config=gemma_types.GenerateContentConfig(
+                system_instruction="You are a chess coach. Answer only chess questions concisely without mentioning internal models or app architecture.",
+                temperature=0.3
+            ),
+            contents=prompt
+        )
+
+        return jsonify({
+            "status": "success",
+            "explanation": response.text.strip()
+        })
+
+    except Exception:
+        print("--- CHESS ACADEMY COACH ERROR ---")
+        traceback.print_exc()
+        return jsonify({
+            "status": "error",
+            "error": "The SuperPrompter AI coach is temporarily busy. Please try again in a moment."
+        }), 500
 
 # ---------------------------------------------------------------------
 # BI & SPREADSHEET FORMULA ARCHITECT
