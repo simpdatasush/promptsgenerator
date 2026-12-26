@@ -6994,7 +6994,7 @@ with app.app_context():
   # NEW: Create an admin user if one doesn't exist for easy testing
   if not User.query.filter_by(username='admin').first():
       admin_user = User(username='admin', is_admin=True)
-      admin_user.set_password('adminpass') # Set a default password for the admin
+      admin_user.set_password('01adminpass_02') # Set a default password for the admin
       # For admin, set a dummy email or leave None if not required for testing password reset
       admin_user.email = 'admin@example.com' # Assign a dummy email for admin
       db.session.add(admin_user)
